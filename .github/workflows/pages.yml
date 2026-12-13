@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -30,8 +28,12 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: site/node_modules/.astro
-          key: astro-${{ github.sha }}
+          key: astro-${{ hashFiles('site/pnpm-lock.yaml', 'site/astro.config.ts', 'site/src/data/inputs/**') }}
           restore-keys: astro-
+
+      - name: Check formatting
+        working-directory: site
+        run: pnpm run format:check
 
       - name: Lint
         working-directory: site
@@ -40,10 +42,6 @@ jobs:
       - name: Lint CSS
         working-directory: site
         run: pnpm run lint:css
-
-      - name: Check formatting
-        working-directory: site
-        run: pnpm run format:check
 
       - name: Typecheck
         working-directory: site
@@ -62,6 +60,9 @@ jobs:
           path: site/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:
