@@ -1,5 +1,12 @@
 # llmcpu
 
+The home page is a daily code golf puzzle. Keep the browser and CLI on the
+same portable interpreter. Preserve published puzzles and their semantics.
+Use the design-cpu skill for new machines. Keep witnesses out of client code,
+public JSON and examples. Only the optional inventor comparison needs WebGPU.
+
+## Lab
+
 A computer whose CPU is a language model, in the browser. The default framing is
 growth, not deficit: any bytes are a program, the model designs the language
 they are in before running them (step zero), and the trace reports what it read,
@@ -10,13 +17,13 @@ and the silicon comparison are one input and one option among others.
 `README.md` has the layout, the check commands for both halves and the
 real-model and recording recipes; run commands with `mise exec --`.
 
-## Constraints
+## Lab constraints
 
 - The machine spec (16 KiB RAM, sp at 0x4000, console page 0x4000 to 0x40ff,
   halt at 0x4100, display 0x5000 to 0x53ff as 32 by 32 bytes, entry at 0) is
   shared by `programs/link.ld`, `programs/llmcpu.h`, `programs/start.S`,
   `site/src/lib/rv32i/machine.ts`, the system prompt in `prompt.ts` and the
-  about page. Change all or none.
+  lab about page. Change all or none.
 - Programs are RV32I only, no M extension, no libc: `*`, `/` and `%` emit calls
   to builtins that do not exist and the Makefile fails the link on any undefined
   symbol. Keep dynamic traces to a few hundred instructions (a browser model

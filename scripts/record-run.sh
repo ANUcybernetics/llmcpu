@@ -14,7 +14,7 @@ MODEL=$1; INPUT=$2; MAX=$3; OUT=$4; ID=$5; TITLE=$6; HARDWARE=${7:-unknown hardw
 export AGENT_BROWSER_SESSION=${AGENT_BROWSER_SESSION:-gpu}
 ab() { agent-browser "$@"; }
 # BROWSER_ARGS lets a fresh session start with the WebGPU flags (see README)
-ab ${BROWSER_ARGS:+--args "$BROWSER_ARGS"} open http://localhost:4321/llmcpu/ >/dev/null
+ab ${BROWSER_ARGS:+--args "$BROWSER_ARGS"} open http://localhost:4321/llmcpu/lab/ >/dev/null
 ok=false
 for _ in $(seq 1 30); do
   sleep 2

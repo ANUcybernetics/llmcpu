@@ -1,5 +1,20 @@
 # llmcpu
 
+[Every day, a language model invents a computer. Can you program it?](https://anucybernetics.github.io/llmcpu/)
+
+Print the target and halt. Shorter programs win, with executed instructions
+as the tiebreaker. After solving you can ask the model to execute your program
+and see where it disagrees with the interpreter.
+
+The browser and CLI share the interpreter in `site/cpu/`. See
+[For agents](https://anucybernetics.github.io/llmcpu/agents/) for the API,
+downloadable package and CLI. The build packs the local workspace package,
+generates the archive and API from `site/puzzles/`, then checks the packed CLI
+against every puzzle. Use the [CPU design skill](.agents/skills/design-cpu/SKILL.md)
+to add dates. Future puzzles and test solutions are public in this repo.
+
+## The lab
+
 A computer whose CPU is a language model. The model is handed the bytes at the
 program counter and a few tools (read and write memory, read and write
 registers, one piece of 32-bit arithmetic, print, light a pixel, move the
@@ -16,7 +31,7 @@ one.
 Everything runs in the browser: the model through
 [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU, the machine in
 TypeScript. There is no server. Live at
-<https://anucybernetics.github.io/llmcpu/>.
+[the lab](https://anucybernetics.github.io/llmcpu/lab/).
 
 Two halves:
 
@@ -45,7 +60,7 @@ mise exec -- pnpm run dev          # http://localhost:4321/llmcpu/
 mise exec -- pnpm run typecheck
 mise exec -- pnpm run lint && mise exec -- pnpm run lint:css
 mise exec -- pnpm run format:check
-mise exec -- pnpm run test         # decoder vs objdump, every program to halt, runner + lockstep
+mise exec -- pnpm run test         # puzzle and lab suites
 mise exec -- pnpm run build
 
 cd ../programs
@@ -65,7 +80,7 @@ card and the Vulkan ICD installed, `agent-browser` can reach it:
 cd site && mise exec -- pnpm run build && mise exec -- pnpm exec astro preview --port 4321 &
 export AGENT_BROWSER_SESSION=gpu
 agent-browser --args "--no-sandbox,--enable-unsafe-webgpu,--ignore-gpu-blocklist,--enable-features=Vulkan,--use-vulkan=native,--use-angle=vulkan" \
-  open http://localhost:4321/llmcpu/
+  open http://localhost:4321/llmcpu/lab/
 agent-browser select "#model" "Qwen3.5-2B" && agent-browser click "#load-model"   # ~1 min first time, cached after
 agent-browser click "#step"                     # then read #status, #latest, #trace
 ```
