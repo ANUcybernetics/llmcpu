@@ -62,7 +62,7 @@ next fetch. Use these cases across the browser, package and CLI tests.
 ## What the player sees
 
 The main navigation is Today, Archive, For agents and About. Link to the
-lab from About and the footer. Keep the existing typefaces and make the
+lab from About only. Keep the existing typefaces and make the
 program, manual and output legible together on a laptop.
 
 ```text
