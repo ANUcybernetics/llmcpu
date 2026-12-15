@@ -29,11 +29,10 @@ const { id } = Astro.props;
         <section class="panel book" id="manual">
           <h2>Instruction set <small>Tap to insert</small></h2>
           <div id="ops"></div>
+          <a href="#program" class="mobile">Back to program</a>
           <p id="start"></p>
           <p class="key"><b>n</b> = one hex digit (0–f) · <b>xx</b> = one byte (00–ff)</p>
-          <p class="key">
-            Each instruction reads the starting values, then applies all changes together.
-          </p>
+          <p class="key">Each instruction uses the values it read before making any changes.</p>
           <details>
             <summary>How to play</summary>
             <p>
@@ -83,6 +82,7 @@ const { id } = Astro.props;
           </div>
           <div id="success" hidden>
             <p id="best"></p>
+            <p id="par"></p>
             <div class="controls">
               <button id="copy">Copy result</button><button id="restore">Restore best</button>
             </div>

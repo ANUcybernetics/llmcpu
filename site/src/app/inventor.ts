@@ -49,6 +49,8 @@ export function setupComparison(p: Puzzle, best: () => string) {
   });
   start.addEventListener("click", async () => {
     const program = parse(best());
+    const snapshot = document.createElement("pre");
+    snapshot.textContent = "Program · " + dump(program);
     let backend: (Backend & { unload: () => Promise<void> }) | undefined;
     const began = performance.now();
     const report = (message: string) => {
@@ -58,7 +60,7 @@ export function setupComparison(p: Puzzle, best: () => string) {
     start.disabled = true;
     stop.hidden = false;
     cancelled = false;
-    log.replaceChildren();
+    log.replaceChildren(snapshot);
     try {
       if (!(await navigator.gpu?.requestAdapter())) {
         report("No WebGPU adapter available.");
@@ -106,7 +108,12 @@ export function setupComparison(p: Puzzle, best: () => string) {
           show(expected);
         log.append(line);
         log.scrollTop = log.scrollHeight;
-        if (show(predicted) !== show(expected)) {
+        if (
+          predicted.pc !== expected.pc ||
+          predicted.status !== expected.status ||
+          dump(predicted.appended) !== dump(expected.appended) ||
+          Object.entries(expected.registers).some(([k, v]) => predicted.registers[k] !== v)
+        ) {
           report("First disagreement at instruction " + i);
           return;
         }

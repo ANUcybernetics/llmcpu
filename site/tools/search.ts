@@ -18,7 +18,9 @@ export function search(p: Puzzle, budget = 50000) {
   const program = new Uint8Array(256);
   for (const [pc, paths] of queues.entries()) {
     const seen = new Set<string>();
-    for (const { s, bytes } of paths) {
+    for (const { s, bytes } of paths
+      .toSorted((a, b) => b.s.output.length - a.s.output.length)
+      .slice(0, 800)) {
       if (s.reason === "halt") return dump(bytes);
       const key = [s.output.length, ...Object.values(s.registers)].join();
       if (seen.has(key)) continue;

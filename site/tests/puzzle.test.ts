@@ -107,6 +107,7 @@ it("replays every witness and manual example", () => {
   expect(witnesses.length).toBe(collection.length);
   expect(proposals.length).toBe(collection.length);
   for (const [i, p] of collection.entries()) {
+    expect(parse(witnesses[i].hex).length).toBe(p.par);
     expect(execute(p, witnesses[i].hex).passed, p.name).toBe(true);
     expect(execute(p, "10 21 40 ff")).toMatchObject({
       output: [33],

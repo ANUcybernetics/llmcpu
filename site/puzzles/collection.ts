@@ -1,10 +1,20 @@
+import witnesses from "./witnesses.json";
 import { createHash } from "node:crypto";
 import { manual, limits, parsePuzzle, type Spec } from "llmcpu";
 import entries from "./schedule.json";
 import proposals from "./proposals.json";
 
-function build(id: number, date: string, name: string, text: string, spec: Spec, source: string) {
+function build(
+  par: number,
+  id: number,
+  date: string,
+  name: string,
+  text: string,
+  spec: Spec,
+  source: string,
+) {
   return parsePuzzle({
+    par,
     id,
     date,
     version: 1,
@@ -19,6 +29,7 @@ function build(id: number, date: string, name: string, text: string, spec: Spec,
   });
 }
 export const demo = build(
+  10,
   0,
   "2026-12-15",
   "Carbon copy",
@@ -36,6 +47,7 @@ export const collection = entries.map(({ id, date, name, target }, i) => {
   const { initial, second } = raw;
   const special = raw["50"].includes("jump") ? "50 xx" : "50";
   return build(
+    witnesses[i].hex.split(" ").length,
     id,
     date,
     name,

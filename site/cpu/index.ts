@@ -31,6 +31,7 @@ export const schema = z.strictObject({
   id: z.int().nonnegative(),
   date: z.iso.date(),
   name: z.string().min(1),
+  par: z.int().min(1).max(256),
   designer: z.string(),
   source: z.string(),
   provenanceUrl: z.string(),
@@ -269,10 +270,20 @@ export function execute(p: Puzzle, input: string | Uint8Array, trace = false) {
 export const baseURL = "https://anucybernetics.github.io/llmcpu/";
 export const permalink = (id: number, base = baseURL) =>
   new URL(id ? id + "/" : "demo/", base).href;
-export function share(p: Puzzle, r: ReturnType<typeof execute>, base = baseURL) {
+export function share(
+  p: Puzzle,
+  r: ReturnType<typeof execute>,
+  base = baseURL,
+  history: number[] = [],
+) {
   return [
     "llmcpu " + (p.id ? "#" + p.id : "demo") + " · " + p.name,
-    r.passed ? r.bytes + " bytes · " + r.steps + " instructions" : "Unsolved",
+    r.passed
+      ? (history.length > 1 ? history.join(" → ") : r.bytes) +
+        " bytes · " +
+        r.steps +
+        " instructions"
+      : "Unsolved",
     permalink(p.id, base),
   ].join("\n");
 }

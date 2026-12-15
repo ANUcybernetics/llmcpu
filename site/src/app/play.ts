@@ -77,6 +77,17 @@ function play(p: Puzzle) {
         " instructions" +
         (history.length > 1 ? " (" + history.join(" → ") + ")" : ""),
     );
+    text(
+      "par",
+      "Our solution uses " +
+        p.par +
+        " bytes. " +
+        (r.bytes < p.par
+          ? "You beat it!"
+          : r.bytes === p.par
+            ? "You matched it."
+            : "Can you get there?"),
+    );
     el("success").hidden = false;
     el("fallback").hidden = true;
     text("copy", "Copy result");
@@ -124,6 +135,10 @@ function play(p: Puzzle) {
     tiles.forEach((tile, i) => {
       tile.className = showScore ? row[i] : "";
       tile.title = showScore ? row[i] : "";
+      tile.setAttribute(
+        "aria-label",
+        printable([target[i]]) + " hex " + hex(target[i]) + " " + tile.title,
+      );
     });
     text("steps", state.steps + " step" + (state.steps === 1 ? "" : "s"));
     text(
@@ -211,7 +226,7 @@ function play(p: Puzzle) {
     if (!single) while (!state.reason) state = step(s, bytes, state);
     const at = " at PC " + hex(state.pc);
     const mismatch = target.findIndex((v, i) => state.output[i] !== v);
-    const ok = state.reason === "halt" && mismatch === -1 && state.output.length === target.length;
+    const ok = score(target, state).every((x) => x === "exact");
     if (ok) {
       const previous = best ? execute(p, best) : undefined;
       if (
@@ -258,7 +273,7 @@ function play(p: Puzzle) {
     save();
   });
   el("copy").addEventListener("click", async () => {
-    const result = share(p, execute(p, best), base);
+    const result = share(p, execute(p, best), base, history);
     try {
       await navigator.clipboard.writeText(result);
       text("copy", "Copied");
