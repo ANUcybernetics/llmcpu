@@ -64,7 +64,10 @@ const { id } = Astro.props;
         </section>
         <section class="panel bench">
           <div class="editor">
-            <h2><label for="program">Program</label><small id="count"></small></h2>
+            <h2>
+              <label for="program">Program</label><a class="mobile" href="#manual">Manual</a
+              ><small id="count"></small>
+            </h2>
             <textarea
               id="program"
               rows="2"
@@ -78,8 +81,8 @@ const { id } = Astro.props;
             <p id="error" role="alert"></p>
             <div class="controls">
               <button id="run"><span aria-hidden="true">▶</span> Run</button
-              ><button id="step">Step</button><button id="reset">Reset</button
-              ><a class="mobile" href="#manual">Manual</a>
+              ><button id="back" aria-label="Step back" disabled>Back</button
+              ><button id="step">Step</button><button id="reset">Reset</button>
             </div>
           </div>
           <div id="console" class="terminal">
@@ -88,6 +91,7 @@ const { id } = Astro.props;
             <pre id="output"></pre>
             <div id="hex"></div>
             <p id="status" role="status"></p>
+            <p class="swipe-tip">Swipe left to step · right to go back</p>
           </div>
           <div id="success" hidden>
             <p id="best"></p>

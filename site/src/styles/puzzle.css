@@ -559,3 +559,34 @@ dialog::backdrop {
     scroll-margin-top: 12rem;
   }
 }
+
+#console {
+  touch-action: pan-y pinch-zoom;
+}
+
+.swipe-tip {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .swipe-tip {
+    display: block;
+    font-size: 0.8rem;
+    color: #b3c9c6;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (width <= 760px) {
+  .editor .controls button {
+    flex: 1;
+    padding-inline: 0.35rem;
+    min-height: 44px;
+  }
+
+  .editor .mobile {
+    margin-inline: auto;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+}

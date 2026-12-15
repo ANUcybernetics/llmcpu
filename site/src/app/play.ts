@@ -1,3 +1,4 @@
+import { enableSwipes } from "./swipe";
 import { storageKey } from "./puzzle-key";
 import {
   loadPuzzle,
@@ -62,7 +63,8 @@ function play(p: Puzzle) {
   let best = "",
     history: number[] = [];
   let state = reset(s);
-  let scratch = false;
+  const past: (typeof state)[] = [];
+  const back = el<HTMLButtonElement>("back");
   let bytes: Uint8Array | undefined;
   const save = () => {
     try {
@@ -166,6 +168,7 @@ function play(p: Puzzle) {
     return tile;
   });
   function render(message: string, showScore = false) {
+    back.disabled = past.length === 0;
     const row = score(target, state);
     tiles.forEach((tile, i) => {
       tile.className = showScore ? row[i] : "";
@@ -234,7 +237,7 @@ function play(p: Puzzle) {
   }
   function edit() {
     state = reset(s);
-    scratch = false;
+    past.length = 0;
     bytes = undefined;
     text("error", "");
     try {
@@ -259,10 +262,20 @@ function play(p: Puzzle) {
       }
       return;
     }
-    if (!single || !scratch || state.reason) state = reset(s);
-    scratch = single;
-    state = step(s, bytes, state);
-    if (!single) while (!state.reason) state = step(s, bytes, state);
+    if (!single || state.reason) {
+      past.length = 0;
+      state = reset(s);
+    }
+    const advance = () => {
+      past.push(state);
+      state = step(s, bytes!, state);
+    };
+    advance();
+    if (!single) while (!state.reason) advance();
+    report();
+  }
+  function report() {
+    if (!bytes) return;
     if (el("status").getBoundingClientRect().top < el("run").getBoundingClientRect().bottom)
       el("console").scrollIntoView({ block: "start" });
     const at = " at PC " + hex(state.pc);
@@ -304,6 +317,17 @@ function play(p: Puzzle) {
       e.preventDefault();
       run(false);
     }
+  });
+  function rewind() {
+    const previous = past.pop();
+    if (!previous) return;
+    state = previous;
+    report();
+  }
+  back.addEventListener("click", rewind);
+  enableSwipes(el("console"), (action) => {
+    if (action === "back") rewind();
+    else if (bytes && !state.reason) run(true);
   });
   el("run").addEventListener("click", () => run(false));
   el("step").addEventListener("click", () => run(true));
