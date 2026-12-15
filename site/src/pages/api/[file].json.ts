@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { schema } from "llmcpu";
-import { collection, index, demo } from "../../../puzzles/collection";
-import proposals from "../../../puzzles/proposals.json";
+import { collection, index, demo, designs } from "../../../puzzles/collection";
+
 export function getStaticPaths() {
   const files: Record<string, unknown> = { index, demo, schema: z.toJSONSchema(schema) };
   collection.forEach((p, i) => {
     files[p.id] = p;
-    files["design-" + p.id] = proposals[i];
+    files["design-" + p.id] = designs[i];
   });
   return Object.entries(files).map(([file, data]) => ({ params: { file }, props: { data } }));
 }

@@ -4,6 +4,17 @@ import { manual, limits, parsePuzzle, type Spec } from "llmcpu";
 import entries from "./schedule.json";
 import proposals from "./proposals.json";
 
+// The v1 generator used the lab's WebLLM backend with enable_thinking=false.
+export const designs = proposals.map(
+  (proposal: { model: string; tool: string; thinking?: boolean; raw: string; prompt: string }) => {
+    const thinking =
+      proposal.thinking ??
+      (proposal.tool === "llmcpu design.js v1, WebLLM 0.2.89" ? false : undefined);
+    if (thinking === undefined) throw Error("Record the thinking setting for " + proposal.model);
+    const modelName = proposal.model === "Qwen3-0.6B-q4f32_1-MLC" ? "Qwen3 0.6B" : proposal.model;
+    return { ...proposal, thinking, modelName };
+  },
+);
 function build(
   par: number,
   id: number,
@@ -12,6 +23,7 @@ function build(
   text: string,
   spec: Spec,
   source: string,
+  designer = "Hand-written demo",
 ) {
   return parsePuzzle({
     par,
@@ -23,7 +35,7 @@ function build(
     spec,
     limits,
     manual: manual(spec),
-    designer: id ? "Qwen3 0.6B + llmcpu" : "Hand-written demo",
+    designer,
     source,
     provenanceUrl: id ? "api/design-" + id + ".json" : "about/",
   });
@@ -42,7 +54,7 @@ export const demo = build(
   "Test fixture",
 );
 export const collection = entries.map(({ id, date, name, target }, i) => {
-  const proposal = proposals[i];
+  const proposal = designs[i];
   const raw = JSON.parse(proposal.raw);
   const { initial, second } = raw;
   const special = raw["50"].includes("jump") ? "50 xx" : "50";
@@ -65,8 +77,15 @@ export const collection = entries.map(({ id, date, name, target }, i) => {
       },
     },
     proposal.prompt.split('"')[1],
+    proposal.modelName + " + llmcpu",
   );
 });
+export const credits = Object.fromEntries(
+  collection.map((p, i) => [
+    p.id,
+    designs[i].modelName + " · thinking " + (designs[i].thinking ? "on" : "off"),
+  ]),
+);
 export const index = {
   version: 1,
   puzzles: collection.map((p) => ({

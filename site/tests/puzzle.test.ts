@@ -12,7 +12,7 @@ import {
   validate,
   type Spec,
 } from "llmcpu";
-import { demo, collection, index } from "../puzzles/collection";
+import { demo, collection, index, credits, designs } from "../puzzles/collection";
 import witnesses from "../puzzles/witnesses.json";
 import proposals from "../puzzles/proposals.json";
 import { prediction } from "../src/app/inventor";
@@ -102,6 +102,16 @@ it("publishes a contiguous UTC schedule", () => {
     expect(current(list, p.date)).toBe(p);
     if (i) expect(Date.parse(p.date) - Date.parse(list[i - 1].date)).toBe(86400000);
   }
+});
+it("credits the CPU designer and thinking mode without changing published puzzle hashes", () => {
+  expect(credits[demo.id]).toBeUndefined();
+  for (const p of collection.slice(0, 30)) {
+    expect(credits[p.id]).toBe("Qwen3 0.6B · thinking off");
+    expect(designs[p.id - 1]).toMatchObject({ model: "Qwen3-0.6B-q4f32_1-MLC", thinking: false });
+  }
+  expect(index.puzzles[0].hash).toBe(
+    "8e22b76c0d5d29e87b80e3e56c350f2ec433cd795a5be68c65247e292f55d65f",
+  );
 });
 it("replays every witness and manual example", () => {
   expect(witnesses.length).toBe(collection.length);

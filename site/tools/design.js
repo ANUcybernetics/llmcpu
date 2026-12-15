@@ -24,6 +24,12 @@ window.designBatch = async (seeds) => {
       [{ role: "user", content: prompt }],
       options,
     );
-    window.designs.push({ model: window.llmcpu.backend.id, prompt, options, raw: result.text });
+    window.designs.push({
+      model: window.llmcpu.backend.id,
+      thinking: window.llmcpu.backend.thinking,
+      prompt,
+      options,
+      raw: result.text,
+    });
   }
 };

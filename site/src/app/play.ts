@@ -99,7 +99,11 @@ function play(p: Puzzle) {
   );
   text("title", p.name);
   document.title = p.name + " · llmcpu";
-  text("credit", p.id ? "Designed by " + p.designer : "Hand-written practice computer");
+  const credits = JSON.parse(el("play").dataset.credits!);
+  text(
+    "credit",
+    p.id ? "CPU design · " + (credits[p.id] ?? p.designer) : "Hand-written practice computer",
+  );
   text(
     "origin",
     p.id

@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { collection } from "../../puzzles/collection";
+import { collection, credits } from "../../puzzles/collection";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -16,7 +16,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         data-key={"llmcpu:" + p.version + ":" + p.id}
       >
         <a href={base + "/" + p.id + "/"}
-          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong> <span></span></a
+          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong> <small>{credits[p.id]}</small>
+          <span></span></a
         >
       </li>)}
     </ul>
@@ -52,6 +53,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   a:hover strong {
     text-decoration: underline;
   }
+  small,
   time,
   span {
     font: 0.85rem var(--font-mono);

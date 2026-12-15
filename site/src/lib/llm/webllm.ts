@@ -17,7 +17,7 @@ export const hasWebGpu = (): boolean => typeof navigator !== "undefined" && "gpu
 export async function createWebLlmBackend(
   modelId: string,
   onProgress: (report: InitProgressReport) => void,
-): Promise<Backend & { unload: () => Promise<void> }> {
+): Promise<Backend & { thinking: boolean; unload: () => Promise<void> }> {
   // the prebuilt configs default to a 4 KiB context, which a prompt carrying 64
   // bytes of hex, a language design and eight remembered instructions overruns
   const engine: MLCEngine = await CreateMLCEngine(
@@ -25,7 +25,9 @@ export async function createWebLlmBackend(
     { initProgressCallback: onProgress },
     { context_window_size: CONTEXT_WINDOW },
   );
+  const thinking = false;
   return {
+    thinking,
     id: modelId,
     async complete(messages: ChatMessage[], options: CompletionOptions): Promise<Completion> {
       const reply = await engine.chat.completions.create({
@@ -36,7 +38,7 @@ export async function createWebLlmBackend(
           ? { type: "json_object", schema: JSON.stringify(options.jsonSchema) }
           : undefined,
         // Qwen3 thinks by default; the runner manages its own reasoning phase
-        extra_body: { enable_thinking: false },
+        extra_body: { enable_thinking: thinking },
       });
       const choice = reply.choices[0];
       // eslint-disable-next-line no-console

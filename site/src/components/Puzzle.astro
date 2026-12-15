@@ -1,4 +1,5 @@
 ---
+import { credits } from "../../puzzles/collection";
 import Base from "../layouts/Base.astro";
 import "../styles/puzzle.css";
 const { id } = Astro.props;
@@ -8,7 +9,11 @@ const { id } = Astro.props;
   title="llmcpu · Daily programming puzzle"
   description="Every day, a language model invents a computer. Can you program it?"
 >
-  <div id="play" data-id={id}>
+  <div
+    id="play"
+    data-id={id}
+    data-credits={JSON.stringify(id === undefined ? credits : { [id]: credits[id] })}
+  >
     <p id="loading" role="status">Loading the computer…</p>
     <noscript>Enable JavaScript to run this computer.</noscript>
     <a hidden id="retry" href={Astro.url.pathname}>Try again</a>
