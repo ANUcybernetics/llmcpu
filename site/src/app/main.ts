@@ -165,7 +165,6 @@ const RECORDING_PREFIX = "rec:";
 function renderRecordingBanner(): void {
   const rec = session.recording;
   $("recording-banner").hidden = rec === null;
-  $("model-cpu").classList.toggle("recorded", rec !== null);
   if (!rec) return;
   const m = rec.meta;
   $("recording-label").textContent =
@@ -215,11 +214,7 @@ function renderAll(): void {
   $("text-pane").hidden = elf;
   renderState(NO_MARKS);
   clearTrace();
-  setLatest(
-    elf
-      ? "Press step to hand the first instruction to the model."
-      : "Press step and the model will read the first instruction, whatever it decides that is.",
-  );
+  setLatest("");
   $("image-label").textContent = elf
     ? `${s.image.label}, ${s.textEnd} bytes of program`
     : `${s.image.label}, ${s.image.bytes.length} bytes${imageTruncated(s.image) ? ` (only the first ${RAM_SIZE} fit in memory)` : ""}`;
@@ -238,8 +233,8 @@ function renderState(marks: Highlights): void {
   $("cpus").classList.toggle("solo", !compare);
   $("trace").classList.toggle("no-compare", !compare);
   $("trace-blurb").textContent = compare
-    ? "One row per instruction: the bytes the model took, what it said they meant, what it did, and whether a silicon processor running the same program agrees."
-    : "One row per instruction: the bytes the model took as an instruction, what it said they meant, and what it did.";
+    ? "Each row shows the bytes the model read, how it interpreted them, what it did and whether silicon agrees."
+    : "Each row shows the bytes the model read, how it interpreted them and what it did.";
   renderRegisters("model-regs", s.model, format, marks.regs);
   renderCpuStatus("model", s.model, null);
   renderDisplay("model-display", s.model, marks.pixels);
@@ -334,15 +329,15 @@ async function stepOnce(): Promise<void> {
     if (s.cpu.needsDesign()) {
       setStatus(
         recorded
-          ? "step zero of the recording: the model's language design."
-          : "step zero: the model is reading the start of memory and designing its language…",
+          ? "Replaying the language design step…"
+          : "The model is reading the start of memory and designing a language…",
       );
       const design = await s.cpu.designLanguage();
       renderLanguagePane();
       setLatest(
         design.design
-          ? `The model says this is written in "${design.design.name}": ${design.design.instruction}`
-          : "The model could not put its language into words; it will read without one.",
+          ? `The model calls the language “${design.design.name}”. ${design.design.instruction}`
+          : "The model will read the bytes without a language design.",
       );
     }
     if (!recorded)
@@ -371,7 +366,7 @@ async function stepOnce(): Promise<void> {
       running = false;
     } else if (recorded) {
       setStatus(
-        `recorded instruction ${step.index} (the model took ${(step.ms / 1000).toFixed(1)} s at the time); ${s.cpu.remaining()} to go.`,
+        `Recorded instruction ${step.index} took ${(step.ms / 1000).toFixed(1)} s. ${s.cpu.remaining()} to go.`,
       );
     } else if (
       cmp &&
@@ -436,6 +431,7 @@ function leaveRecording(): void {
   if (!(session as Session | undefined)?.recording) return;
   showKnobs(knobs, false);
   $<HTMLSelectElement>("model").value = backend ? $<HTMLSelectElement>("model").value : ORACLE_ID;
+  updateLoadButton();
 }
 
 async function loadInput(entry: InputEntry): Promise<void> {
@@ -480,8 +476,10 @@ async function loadModel(id: string): Promise<void> {
       if (!recording.meta.input.slug) $<HTMLOptionElement>("custom-option").hidden = false;
       showKnobs(recording.meta.knobs, true);
       renderAll();
-      note.textContent = `A recording of ${recording.meta.modelLabel} on ${recording.meta.input.label}: ${recording.meta.steps} instructions. Step through it, or press run.`;
-      setStatus("recording loaded. Nothing will be computed; step through what the model did.");
+      note.textContent = "";
+      setStatus(
+        `${plural(recording.meta.steps, "recorded instruction")} loaded. Choose Step or Run.`,
+      );
       return;
     }
     backend = null;
@@ -491,12 +489,11 @@ async function loadModel(id: string): Promise<void> {
     if (id === ORACLE_ID) {
       backend = mockBackend(() => session.model);
       note.textContent =
-        "The oracle is not a language model: it is a silicon RISC-V processor answering in the model's place, so it only knows how to read RISC-V and skips over anything else. Useful for seeing how the machinery works without a download.";
+        "The RISC-V oracle answers in place of the model. It skips bytes it can't read as a RISC-V instruction and needs no model download.";
     } else {
       progress.hidden = false;
       progress.removeAttribute("value");
-      note.textContent =
-        "Downloading the model. The first time takes a while; your browser caches it afterwards.";
+      note.textContent = "Downloading the model. Your browser caches it for later runs.";
       // the runtime is large; only fetch it when a real model is requested
       const { createWebLlmBackend } = await import("../lib/llm/webllm");
       backend = await createWebLlmBackend(webLlmModelId(id, gpu?.f16 ?? true), (report) => {
@@ -601,7 +598,7 @@ async function populateSelects(): Promise<void> {
   for (const entry of INPUTS) {
     const option = document.createElement("option");
     option.value = entry.slug;
-    option.textContent = `${entry.title}: ${entry.blurb}`;
+    option.textContent = entry.title;
     (entry.group === "things" ? things : programs).append(option);
   }
   const model = $<HTMLSelectElement>("model");
@@ -609,7 +606,7 @@ async function populateSelects(): Promise<void> {
   for (const r of RECORDINGS) {
     const option = document.createElement("option");
     option.value = `${RECORDING_PREFIX}${r.meta.id}`;
-    option.textContent = `${r.meta.title} (${r.meta.modelLabel}, ${r.meta.date})`;
+    option.textContent = r.meta.title;
     recordings.append(option);
   }
   recordings.hidden = RECORDINGS.length === 0;
@@ -627,14 +624,21 @@ async function populateSelects(): Promise<void> {
     : RECORDINGS[0]
       ? `${RECORDING_PREFIX}${RECORDINGS[0].meta.id}`
       : ORACLE_ID;
+  model.addEventListener("change", updateLoadButton);
+  updateLoadButton();
   if (gpu && !gpu.f16) {
     $("model-note").textContent =
       "This GPU does not expose 16-bit shader arithmetic, so the larger 32-bit model builds will be used.";
   }
   if (!gpu) {
     $("model-note").textContent =
-      "This browser has no usable WebGPU, so a language model cannot run here. The oracle still works. Chrome, Edge, Safari 26 and recent Firefox all support WebGPU on hardware with a GPU.";
+      "Choose a recording or the RISC-V oracle on devices without WebGPU. Live models need a GPU and a browser with WebGPU support.";
   }
+}
+
+function updateLoadButton(): void {
+  const id = $<HTMLSelectElement>("model").value;
+  $("load-model").textContent = id.startsWith(RECORDING_PREFIX) ? "Load recording" : "Load model";
 }
 
 /** The console handle: the backend, the session, and a way to save the current run as a recording. */

@@ -4,8 +4,8 @@ import "../styles/machine.css";
 
 <section id="machine" class="machine">
   <div class="toolbar">
-    <label class="field">
-      <span>What to run</span>
+    <label class="field primary-field">
+      <span>Input</span>
       <select id="program">
         <optgroup label="Things">
           <option id="custom-option" value="custom" hidden>Custom bytes</option>
@@ -13,13 +13,20 @@ import "../styles/machine.css";
         <optgroup label="RISC-V programs" id="program-group"></optgroup>
       </select>
     </label>
+    <label class="field primary-field">
+      <span>Model or recording</span>
+      <select id="model">
+        <optgroup label="Recordings of real runs (no GPU needed)" id="recording-group"></optgroup>
+        <optgroup label="Live models (WebGPU)" id="model-group"></optgroup>
+        <option value="oracle">RISC-V oracle (no GPU needed)</option>
+      </select>
+    </label>
+    <button type="button" id="load-model">Load model</button>
+    <progress id="model-progress" max="1" hidden></progress>
     <details id="feed" class="feed">
-      <summary>Feed it anything</summary>
+      <summary>Load your own bytes</summary>
       <div class="feed-body">
-        <p class="muted">
-          The machine runs whatever is in memory. Paste text or hex, drop any file onto this box, or
-          ask for random bytes.
-        </p>
+        <p class="muted">Paste text or hex, drop a file here, or generate random bytes.</p>
         <div class="feed-row">
           <textarea
             id="feed-text"
@@ -30,7 +37,7 @@ import "../styles/machine.css";
           <div class="feed-controls">
             <label><input type="radio" name="feed-kind" id="feed-txt" checked /> text</label>
             <label><input type="radio" name="feed-kind" id="feed-hex" /> hex</label>
-            <button type="button" id="feed-load">Load these bytes</button>
+            <button type="button" id="feed-load">Load bytes</button>
           </div>
         </div>
         <div class="feed-row">
@@ -50,19 +57,8 @@ import "../styles/machine.css";
         </div>
       </div>
     </details>
-    <label class="field">
-      <span>Model</span>
-      <select id="model">
-        <optgroup label="Recordings of real runs (no GPU needed)" id="recording-group"></optgroup>
-        <optgroup label="Live models (run on your GPU)" id="model-group">
-          <option value="oracle">Perfect oracle (no language model)</option>
-        </optgroup>
-      </select>
-    </label>
-    <button type="button" id="load-model">Load model</button>
-    <progress id="model-progress" max="1" hidden></progress>
     <details class="knobs">
-      <summary>Knobs</summary>
+      <summary>Model settings</summary>
       <div class="knob-grid">
         <label class="field">
           <span>How to read the bytes</span>
@@ -107,42 +103,6 @@ import "../styles/machine.css";
     </label>
   </div>
   <p id="model-note" class="note muted"></p>
-  <aside id="recording-banner" class="recording-banner" hidden>
-    <strong>This is a recording.</strong>
-    <span id="recording-label"></span>
-    <span class="muted"
-      >Nothing is being computed now: every instruction below was produced by that model, on that
-      day, and is replayed here at your pace.</span
-    >
-  </aside>
-
-  <div class="panes">
-    <section id="source-pane" class="pane" aria-labelledby="source-h">
-      <h2 id="source-h">Source</h2>
-      <ol id="source" class="source mono"></ol>
-    </section>
-    <section id="asm-pane" class="pane" aria-labelledby="asm-h">
-      <h2 id="asm-h">Assembly <span class="muted">as silicon reads it</span></h2>
-      <ol id="asm" class="asm mono"></ol>
-    </section>
-    <section id="text-pane" class="pane" aria-labelledby="text-h">
-      <h2 id="text-h">The bytes as text <span class="muted">what the model is reading</span></h2>
-      <pre id="text" class="textview mono"></pre>
-    </section>
-    <section class="pane" aria-labelledby="mem-h">
-      <h2 id="mem-h">Memory <span id="image-label" class="muted"></span></h2>
-      <ol id="memory" class="memory mono"></ol>
-    </section>
-  </div>
-
-  <div id="rewrite" class="rewrite" hidden>
-    <p id="rewritten" class="rewritten"></p>
-    <details>
-      <summary>what changed, against the bytes that were loaded</summary>
-      <ol id="rewrite-list" class="rewrite-list mono"></ol>
-    </details>
-  </div>
-
   <div class="controls">
     <button type="button" id="step" disabled>Step</button>
     <button type="button" id="run" disabled>Run</button>
@@ -162,19 +122,56 @@ import "../styles/machine.css";
     <span id="divergence" class="counter"></span>
   </div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
+  <details id="recording-banner" class="recording-banner" hidden>
+    <summary>Recording details</summary>
+    <p id="recording-label"></p>
+  </details>
 
   <p id="latest" class="latest"></p>
 
+  <div class="panes">
+    <section id="source-pane" class="pane" aria-labelledby="source-h">
+      <h2 id="source-h">Source</h2>
+      <ol id="source" tabindex="0" aria-label="Source code" class="source mono"></ol>
+    </section>
+    <section id="asm-pane" class="pane" aria-labelledby="asm-h">
+      <h2 id="asm-h">Assembly <span class="muted">as silicon reads it</span></h2>
+      <ol id="asm" tabindex="0" aria-label="Assembly" class="asm mono"></ol>
+    </section>
+    <section id="text-pane" class="pane" aria-labelledby="text-h">
+      <h2 id="text-h">Bytes as text</h2>
+      <pre id="text" tabindex="0" aria-label="Bytes as text" class="textview mono"></pre>
+    </section>
+    <section class="pane" aria-labelledby="mem-h">
+      <h2 id="mem-h">Memory <span id="image-label" class="muted"></span></h2>
+      <ol id="memory" tabindex="0" aria-label="Memory" class="memory mono"></ol>
+    </section>
+  </div>
+
+  <div id="rewrite" class="rewrite" hidden>
+    <p id="rewritten" class="rewritten"></p>
+    <details>
+      <summary>Compare with the original bytes</summary>
+      <ol id="rewrite-list" class="rewrite-list mono"></ol>
+    </details>
+  </div>
+
   <section id="language-pane" class="language" aria-labelledby="language-h" hidden>
-    <h2 id="language-h">
-      The language <span class="muted">as the model designed it, before running anything</span>
-    </h2>
+    <h2 id="language-h">Language design</h2>
     <p id="language-note" class="muted"></p>
     <dl id="language" class="language-card"></dl>
     <details id="language-detail" class="detail">
-      <summary>what the model was asked</summary>
+      <summary>Prompt and reply</summary>
       <pre id="language-raw" class="mono"></pre>
     </details>
+  </section>
+
+  <section class="trace-section" aria-labelledby="trace-h">
+    <h2 id="trace-h">Trace</h2>
+    <p id="trace-blurb" class="muted">
+      Each row shows the bytes the model read, how it interpreted them and what it did.
+    </p>
+    <ol id="trace" tabindex="0" aria-label="Instruction trace" class="trace"></ol>
   </section>
 
   <div id="cpus" class="cpus">
@@ -183,34 +180,25 @@ import "../styles/machine.css";
       <p class="cpu-line mono">
         pc <span id="model-pc"></span> <span id="model-status" class="cpu-status"></span>
       </p>
-      <div id="model-regs" class="regs mono"></div>
       <div class="devices">
         <output id="model-console" class="console mono" aria-label="Model console"></output>
         <canvas id="model-display" class="display" width="32" height="32" role="img"></canvas>
       </div>
+      <div id="model-regs" class="regs mono"></div>
     </section>
     <section id="silicon-cpu" class="cpu silicon" aria-labelledby="silicon-h" hidden>
       <h2 id="silicon-h">Silicon</h2>
       <p class="cpu-line mono">
         pc <span id="silicon-pc"></span> <span id="silicon-status" class="cpu-status"></span>
       </p>
-      <div id="silicon-regs" class="regs mono"></div>
       <div class="devices">
         <output id="silicon-console" class="console mono" aria-label="Silicon console"></output>
         <canvas id="silicon-display" class="display" width="32" height="32" role="img"></canvas>
       </div>
+      <div id="silicon-regs" class="regs mono"></div>
       <p id="silicon-expected" class="muted expected"></p>
     </section>
   </div>
-
-  <section class="trace-section" aria-labelledby="trace-h">
-    <h2 id="trace-h">Trace</h2>
-    <p id="trace-blurb" class="muted">
-      One row per instruction: the bytes the model took as an instruction, what it said they meant,
-      and what it did.
-    </p>
-    <ol id="trace" class="trace"></ol>
-  </section>
 </section>
 
 <script>

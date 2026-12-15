@@ -1,6 +1,6 @@
 // Every committed program must decode identically to the toolchain's own
 // disassembly, run to a clean halt on the silicon CPU, and print exactly what
-// its program.json promises.
+// is listed in its program.json.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -53,7 +53,7 @@ describe.each(dirs)("programs/%s", (dir) => {
     }
   });
 
-  it("runs to a halt on the silicon CPU and prints and draws what it promises", () => {
+  it("runs to a halt on the silicon CPU and produces the expected console and display output", () => {
     const m = machineFromImage(imageFromBytes(elfBytes, dir));
     const deltas = run(m, 5000);
     expect(m.halted).toBe(0);

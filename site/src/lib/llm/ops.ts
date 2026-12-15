@@ -104,8 +104,8 @@ export const StepOutputSchema = z.object({
 });
 export type StepOutput = z.infer<typeof StepOutputSchema>;
 
-// integers or hex strings: a grammar that only admits JSON integers traps a
-// model that wants to write "0x4000" into emitting a bare 0 once the "x" is refused
+// With an integer-only grammar the model can emit 0 for "0x4000" because
+// the grammar excludes the x.
 const INT = {
   anyOf: [{ type: "integer" }, { type: "string", pattern: "^-?(0x[0-9a-fA-F]+|[0-9]+)$" }],
 } as const;

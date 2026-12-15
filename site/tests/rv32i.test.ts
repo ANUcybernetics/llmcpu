@@ -111,7 +111,7 @@ describe("execution", () => {
     expect([...m.mem]).toEqual([...start.mem]);
   });
 
-  it("faults on a decode failure or an out-of-range access rather than guessing", () => {
+  it("faults on a decode failure or an out-of-range access", () => {
     const zeros = machineFromImage(imageFromHex("00000000"));
     expect(() => step(zeros)).toThrow(DecodeError);
     // lw a0, 0(a1) with a1 = 0x8000 (beyond RAM, not an MMIO port)
@@ -183,7 +183,7 @@ describe("images", () => {
 });
 
 describe("U-type rendering", () => {
-  it("shows the real immediate rather than objdump's units of 4096", () => {
+  it("shows the immediate in bytes (objdump uses units of 4096)", () => {
     expect(formatFriendly(decode(0x000045b7), 0)).toBe("lui a1, 0x4000");
     expect(formatFriendly(decode(0x00004117), 0)).toBe("auipc sp, 0x4000");
     expect(describeInstr(decode(0x00004117), 0)).toBe("put 0x0 + 0x4000 = 0x4000 into sp");

@@ -119,7 +119,7 @@ export class LlmCpu implements Cpu {
     return null;
   }
 
-  /** True when the next thing to happen is the design step rather than an instruction. */
+  /** True when the next step is the language design. */
   needsDesign(): boolean {
     return this.knobs.reading === "free" && this.design === null;
   }

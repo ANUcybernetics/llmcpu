@@ -1,10 +1,13 @@
-/* The machine page. Panes are graph paper; the two tracks keep their colours
-   everywhere: violet for the model, teal for silicon, orange for disagreement. */
-
 @layer components {
   .machine {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .machine :is(button, select, summary) {
+    min-block-size: 2.5rem;
   }
 
   .toolbar {
@@ -12,6 +15,20 @@
     flex-wrap: wrap;
     align-items: end;
     gap: var(--space-3) var(--space-4);
+  }
+
+  .toolbar .primary-field {
+    flex: 1 1 15rem;
+  }
+
+  .primary-field select {
+    text-overflow: ellipsis;
+  }
+
+  #load-model:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ground);
   }
 
   .field {
@@ -43,38 +60,25 @@
     display: none;
   }
 
-  progress {
+  .machine progress {
     inline-size: 12rem;
     accent-color: var(--model);
   }
 
-  details > summary {
+  .machine details > summary {
     cursor: pointer;
-    min-block-size: 2rem;
-    display: inline-flex;
-    align-items: center;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
+    align-content: center;
+    list-style-position: inside;
   }
 
-  details[open] > summary {
-    border-color: var(--ink);
-  }
-
-  .feed,
-  .knobs {
+  .toolbar details[open] {
     flex-basis: 100%;
   }
 
   .feed-body,
   .knob-grid {
-    margin-block-start: var(--space-3);
-    padding: var(--space-4);
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--line);
     display: grid;
     gap: var(--space-3);
   }
@@ -93,6 +97,7 @@
 
   .feed-row textarea {
     flex: 1 1 20rem;
+    min-inline-size: 0;
     font-family: var(--font-mono);
     font-size: var(--step-1);
     padding: var(--space-2);
@@ -110,7 +115,7 @@
   }
 
   .knob-grid {
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   }
 
   .knobs > p {
@@ -128,11 +133,6 @@
 
   .pane {
     min-inline-size: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background:
-      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
-      var(--paper);
   }
 
   .pane h2,
@@ -143,9 +143,8 @@
   }
 
   .pane h2 {
-    padding: var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
     border-block-end: 1px solid var(--line);
-    background: var(--paper);
   }
 
   .pane h2 .muted {
@@ -156,7 +155,7 @@
   .pane ol {
     list-style: none;
     padding: var(--space-2) 0;
-    max-block-size: 24rem;
+    max-block-size: 19rem;
     overflow: auto;
     font-size: var(--step-1);
     line-height: 1.5rem;
@@ -189,7 +188,8 @@
   }
 
   .memory li {
-    grid-template-columns: 5ch 1fr 8ch;
+    grid-template-columns: 6ch max-content 8ch;
+    gap: 1ch;
   }
 
   .asm .addr,
@@ -224,7 +224,7 @@
   .textview {
     margin: 0;
     padding: var(--space-2) var(--space-3);
-    max-block-size: 24rem;
+    max-block-size: 19rem;
     overflow: auto;
     font-size: var(--step-1);
     line-height: 1.5rem;
@@ -258,10 +258,8 @@
   .rewrite {
     display: grid;
     gap: var(--space-2);
-    padding: var(--space-3);
-    border: 2px solid var(--diverge);
-    border-radius: var(--radius);
-    background: var(--diverge-soft);
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--diverge);
   }
 
   .rewritten {
@@ -302,6 +300,16 @@
 
   .compare {
     align-self: center;
+  }
+
+  @media (width < 42rem) {
+    .toolbar .primary-field {
+      flex-basis: 100%;
+    }
+
+    .pane :is(ol, pre) {
+      max-block-size: 12rem;
+    }
   }
 
   /* line bands shared by source, assembly, memory and trace */
@@ -388,6 +396,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--line);
   }
 
   .controls #step,
@@ -408,51 +418,31 @@
     color: var(--muted);
   }
 
+  .counter:empty,
+  .status:empty,
+  .latest:empty {
+    display: none;
+  }
+
   .status {
-    min-block-size: 1.5lh;
     font-size: var(--step-1);
     color: var(--muted);
   }
 
   .latest {
-    font-size: var(--step2);
+    font-size: var(--step1);
     font-weight: 500;
     line-height: 1.3;
     max-width: 48rem;
-    padding-inline-start: var(--space-4);
-    border-inline-start: 4px solid var(--model);
+    color: var(--model);
     text-wrap: pretty;
   }
 
   /* recordings */
 
   .recording-banner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5ch var(--space-3);
-    align-items: baseline;
-    padding: var(--space-3);
-    border: 2px solid var(--diverge);
-    border-radius: var(--radius);
-    background: var(--diverge-soft);
-    font-size: var(--step0);
-  }
-
-  .recording-banner strong {
-    color: var(--diverge);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .recording-banner .muted {
-    flex-basis: 100%;
+    color: var(--muted);
     font-size: var(--step-1);
-  }
-
-  .cpu.model.recorded h2::after {
-    content: " (recording)";
-    color: var(--diverge);
-    font-size: var(--step0);
   }
 
   /* the model's language design */
@@ -460,11 +450,8 @@
   .language {
     display: grid;
     gap: var(--space-2);
-    padding: var(--space-3);
-    border: 1px solid var(--line);
-    border-inline-start: 4px solid var(--model);
-    border-radius: var(--radius);
-    background: var(--paper);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--line);
   }
 
   .language h2 {
@@ -548,11 +535,9 @@
     display: grid;
     gap: var(--space-3);
     align-content: start;
-    padding: var(--space-3);
-    border: 1px solid var(--line);
-    border-block-start: 4px solid var(--track);
-    border-radius: var(--radius);
-    background: var(--paper);
+    min-inline-size: 0;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--line);
   }
 
   .cpu.model {
@@ -664,14 +649,12 @@
   }
 
   .trace:empty {
-    border-style: dashed;
-    background: transparent;
-    min-block-size: 4rem;
+    display: none;
   }
 
   .trace > li {
     display: grid;
-    grid-template-columns: 3ch 6ch minmax(14ch, 22ch) 1fr;
+    grid-template-columns: 3ch 6ch minmax(14ch, 22ch) minmax(0, 1fr);
     grid-template-areas:
       "idx pc took comment"
       ". . effects effects"
@@ -684,6 +667,7 @@
     padding: var(--space-2) var(--space-3);
     background: var(--paper);
     font-size: var(--step-1);
+    overflow-wrap: anywhere;
   }
 
   .trace > li::before {
@@ -771,10 +755,6 @@
   }
 
   .trace .detail > summary {
-    border: 0;
-    padding: 0;
-    min-block-size: 0;
-    background: transparent;
     color: var(--muted);
     font-size: var(--step-1);
   }
@@ -815,7 +795,7 @@
 
   @container (max-width: 40rem) {
     .trace > li {
-      grid-template-columns: 3ch 1fr;
+      grid-template-columns: 3ch minmax(0, 1fr);
       grid-template-areas:
         "idx pc"
         ". took"

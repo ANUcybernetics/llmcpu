@@ -402,7 +402,7 @@ describe("print op", () => {
 });
 
 describe("pixel op", () => {
-  it("lights a pixel by column and row, counts as an effect, and refuses to draw off the display", async () => {
+  it("lights a pixel by column and row, counts as an effect, and reports coordinates outside the display", async () => {
     const m = machineFromImage(imageFromText("abc"));
     const cpu = new LlmCpu(
       m,

@@ -200,8 +200,15 @@ export function paintMarkers(
       );
     }
   }
-  document.querySelector("#asm li.pc-model")?.scrollIntoView({ block: "nearest" });
-  document.querySelector("#text .pc-model")?.scrollIntoView({ block: "nearest" });
+  for (const id of ["asm", "text"]) {
+    const pane = el(id);
+    const marker = pane.querySelector(".pc-model");
+    if (!marker) continue;
+    const viewport = pane.getBoundingClientRect();
+    const row = marker.getBoundingClientRect();
+    if (row.top < viewport.top) pane.scrollTop += row.top - viewport.top;
+    if (row.bottom > viewport.bottom) pane.scrollTop += row.bottom - viewport.bottom;
+  }
 }
 
 export function renderRegisters(
@@ -387,7 +394,7 @@ export function appendTraceRow(
       <ol class="rounds">${rounds}</ol>
     </details>`;
   list.append(li);
-  li.scrollIntoView({ block: "nearest" });
+  list.scrollTop = list.scrollHeight;
 }
 
 const FIELD_LABELS: Record<(typeof LANGUAGE_FIELDS)[number], string> = {
@@ -417,7 +424,7 @@ export function renderLanguage(
   card.replaceChildren();
   if (!design) {
     note.textContent =
-      "Not designed yet: the first press of step asks the model to read the start of memory and write down the language it thinks the bytes are in.";
+      "On the first step, the model reads the start of memory and writes down the rules it will use.";
     detail.hidden = true;
     return;
   }
@@ -428,7 +435,7 @@ export function renderLanguage(
     note.textContent = `The model's design could not be read (${design.parseError ?? "empty reply"}), so it is running without one.`;
     return;
   }
-  note.textContent = `The model calls it "${language.name}"${revised.size > 0 ? `; it has since revised ${[...revised].join(", ")}` : ""}.`;
+  note.textContent = `The model calls it “${language.name}”.${revised.size > 0 ? ` It has revised ${[...revised].join(", ")}.` : ""}`;
   for (const field of LANGUAGE_FIELDS) {
     const dt = document.createElement("dt");
     dt.textContent = FIELD_LABELS[field];
