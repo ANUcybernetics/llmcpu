@@ -96,27 +96,14 @@ function play(p: Puzzle) {
         " instructions" +
         (history.length > 1 ? " (" + history.join(" → ") + ")" : ""),
     );
-    text(
-      "par",
-      "Our solution uses " +
-        p.par +
-        " bytes. " +
-        (r.bytes < p.par
-          ? "You beat it!"
-          : r.bytes === p.par
-            ? "You matched it."
-            : "Can you get there?"),
-    );
+    text("par", "Our solution uses " + p.par + " bytes.");
     el("success").hidden = false;
     el("fallback").hidden = true;
     text("copy", "Copy result");
   };
   showBest();
   offerTutorial(!!best);
-  text(
-    "edition",
-    p.id ? "Puzzle #" + String(p.id).padStart(3, "0") + " · " + p.date + " UTC" : "Practice · Demo",
-  );
+  text("edition", p.id ? "Puzzle #" + p.id + " · " + p.date + " UTC" : "Practice puzzle");
   text("title", p.name);
   document.title = p.name + " · llmcpu";
   const guide = JSON.parse(el("play").dataset.guides!)[p.id];
@@ -126,7 +113,7 @@ function play(p: Puzzle) {
   }
   text(
     "credit",
-    p.id ? "CPU design · " + (guide?.credit ?? p.designer) : "Hand-written practice computer",
+    p.id ? "Designed by " + (guide?.credit ?? p.designer) : "Hand-written practice computer",
   );
   text(
     "origin",
@@ -135,11 +122,10 @@ function play(p: Puzzle) {
       : p.id
         ? "We gave Qwen the word “" +
           p.source +
-          "”, a design prompt and a choice of operations. It filled in three instructions and the starting values. Some choices were fixed. We supplied load, print and halt, then chose a target and checked a solution."
+          "”, a design prompt and a choice of operations. It filled in three instructions and the starting values. We supplied load, print and halt, then chose a target and checked a solution."
         : "This machine tests the rules used by the daily puzzles.",
   );
   el<HTMLAnchorElement>("proposal").href = new URL(p.provenanceUrl, base).href;
-  text("target", printable(target));
   text("start", rules(s));
   const ops = Object.keys(s.ops);
   text(
@@ -165,6 +151,7 @@ function play(p: Puzzle) {
     const tile = document.createElement("span"),
       label = document.createElement("small");
     label.textContent = hex(v);
+    tile.setAttribute("role", "listitem");
     tile.append(v === 32 ? "␣" : printable([v]), label);
     el("tiles").append(tile);
     return tile;
@@ -192,15 +179,13 @@ function play(p: Puzzle) {
         ...Object.entries(state.registers).map(([r, v]) => r + " " + hex(v)),
       ].join("   "),
     );
-    text("output", printable(state.output));
+    text("output", printable(state.output) || "—");
     text("hex", dump(state.output));
     text("status", message);
+    el("listing").hidden = !bytes;
     const listing = el("assembly");
     listing.replaceChildren();
-    if (!bytes) {
-      listing.textContent = "Byte offsets and instructions appear here.";
-      return;
-    }
+    if (!bytes) return;
     let active: HTMLElement | undefined;
     for (let pc = 0; pc < bytes.length;) {
       const d = decode(s, bytes, pc);
@@ -249,7 +234,7 @@ function play(p: Puzzle) {
         text("error", e.message + " at character " + (e.offset + 1));
     }
     text("count", (bytes?.length ?? 0) + " / 256 bytes");
-    render(bytes ? "Ready to run." : "Type hex or tap an instruction to begin.");
+    render(bytes ? "Ready to run." : "");
   }
   function run(single: boolean) {
     if (!bytes) {
@@ -297,7 +282,7 @@ function play(p: Puzzle) {
         save();
         showBest();
       }
-      render("Solved! " + bytes.length + " bytes · " + state.steps + " instructions.", true);
+      render("Solved in " + bytes.length + " bytes and " + state.steps + " steps.", true);
     } else if (state.reason === "halt") {
       render(
         "Halted" +

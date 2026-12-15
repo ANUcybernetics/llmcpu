@@ -1,24 +1,18 @@
-/* llmcpu design tokens: graph paper in daylight.
-   A cool pale ground with a faint grid for the machine panes, dark ink, and two
-   track colours that appear nowhere else: violet for the language model, teal
-   for the silicon reference. Orange is reserved for disagreement. */
-
 @layer reset, base, components, utilities;
 
 :root {
   color-scheme: light dark;
 
-  --ground: light-dark(#e9edf0, #10161b);
-  --paper: light-dark(#f6f8f9, #171f26);
-  --grid: light-dark(#d5dce2, #22303a);
-  --line: light-dark(#c3ccd4, #2c3b47);
-  --ink: light-dark(#14202b, #dfe6ec);
-  --muted: light-dark(#5b6b78, #8d9ca8);
+  --ground: light-dark(#fdfdfb, #131617);
+  --paper: light-dark(#f3f4f1, #1e2324);
+  --line: light-dark(#d7dcd9, #394040);
+  --ink: light-dark(#1b2222, #ebeeec);
+  --muted: light-dark(#56605e, #abb5b2);
   --model: light-dark(#6d34c9, #b48cf2);
   --model-soft: light-dark(#ece3fa, #2a1f45);
-  --silicon: light-dark(#0b7f74, #4fc7b8);
+  --silicon: light-dark(#00634e, #76d9be);
   --silicon-soft: light-dark(#d9f1ee, #12332f);
-  --diverge: light-dark(#d4551a, #ff9a5c);
+  --diverge: light-dark(#a13c11, #ff9a5c);
   --diverge-soft: light-dark(#fbe6da, #4a2410);
   --focus: light-dark(#1d4ed8, #93c5fd);
 
@@ -29,7 +23,7 @@
   --step0: 1rem;
   --step1: 1.2rem;
   --step2: 1.5rem;
-  --step3: clamp(1.9rem, 1.3rem + 2vw, 2.6rem);
+  --step3: clamp(1.8rem, 1.3rem + 1.5vw, 2.25rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -39,7 +33,7 @@
   --space-6: 2.5rem;
 
   --radius: 4px;
-  --content-width: 84rem;
+  --content-width: 62rem;
   --prose-width: 42rem;
 }
 
@@ -115,7 +109,7 @@
 
   h1 {
     font-size: var(--step3);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.035em;
   }
 
   h2 {
@@ -202,6 +196,9 @@
 
   .prose {
     max-width: var(--prose-width);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
   }
 
   .prose > * + * {

@@ -22,7 +22,7 @@ const nav = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-AU" class:list={{ lab: here === base + "/lab" }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,7 +50,7 @@ const nav = [
     </main>
     <footer>
       <p class="muted">
-        <Byline /> Everything runs in your browser. Your input stays on your machine.
+        <Byline /> Your input stays in your browser.
         <a href="https://github.com/ANUcybernetics/llmcpu">Source on GitHub</a>.
       </p>
     </footer>
@@ -58,52 +58,69 @@ const nav = [
 </html>
 
 <style>
+  .lab {
+    --content-width: 84rem;
+  }
   .lab-links {
     margin-bottom: 1rem;
   }
-  header {
+  header,
+  footer {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
+    gap: 0 1.5rem;
+    flex-wrap: wrap;
     width: min(var(--content-width), 100% - 2 * var(--space-4));
     margin-inline: auto;
-    padding-block: var(--space-4);
   }
-
+  header {
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1rem;
+  }
   .wordmark {
     font-weight: 700;
-    font-size: var(--step1);
+    font-size: 1.25rem;
+    letter-spacing: -0.045em;
     text-decoration: none;
   }
-
   nav {
     display: flex;
+    gap: 0 1.4rem;
     flex-wrap: wrap;
-    gap: 0.5rem clamp(0.55rem, 2vw, 1rem);
+    font-size: 0.95rem;
   }
-
-  @media (width<=480px) {
-    nav {
-      font-size: 0.875rem;
-    }
+  header a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    text-decoration: none;
   }
   nav a {
-    text-decoration: none;
     color: var(--muted);
   }
-
   nav a:hover,
-  nav a[aria-current="page"] {
+  nav a[aria-current] {
     color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
   }
-
   footer {
-    width: min(var(--content-width), 100% - 2 * var(--space-4));
-    margin-inline: auto;
-    padding-block: var(--space-5);
-    border-block-start: 1px solid var(--line);
-    font-size: var(--step-1);
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+  }
+  @media (width <= 38rem) {
+    header {
+      padding-block: 0.25rem;
+      margin-bottom: 0;
+    }
+    nav {
+      width: 100%;
+      gap: 0 0.5rem;
+      justify-content: space-between;
+      font-size: 0.875rem;
+    }
   }
 </style>

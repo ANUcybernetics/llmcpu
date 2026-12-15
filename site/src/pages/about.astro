@@ -1,5 +1,4 @@
 ---
-import Byline from "../components/Byline.astro";
 import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
@@ -9,19 +8,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   description="How a language model helps design a daily programming puzzle."
 >
   <article class="prose">
-    <h1>Every day, a language model invents a computer. Can you program it?</h1>
+    <h1>A daily code golf puzzle</h1>
     <p>
-      Read <a href={base + "/"}>today’s instruction set</a> and write a program that prints the
-      target and halts. You can run it as often as you like. Once it works, see how many bytes you
-      can shave off. If two programs are the same size, the one that executes fewer instructions
-      wins.
+      A language model designed a different computer for each day. Read
+      <a href={base + "/"}>today’s instruction set</a> and write a program that prints the target
+      and halts. You can run it as often as you like. Once it works, see how many bytes you can
+      shave off. If two programs are the same size, the one that executes fewer instructions wins.
     </p>
     <p>
       Start with the <a href={base + "/tutorial/"}>interactive tutorial</a> or try
       <a href={base + "/demo/"}>Carbon copy</a> on your own. Enter <code>10 48 40 ff</code> and
-      press Step a few times. That’s the first letter. Can you get the rest?
+      press Step three times to print H and halt. Try extending it to print HELLO.
     </p>
-    <h2>Who designed the computer?</h2>
+    <h2>The computers</h2>
     <p>
       Qwen3 0.6B designed <a href={base + "/1/"}>Staircase</a> by choosing instructions and starting
       values from a menu. For puzzles 2 to 30, GPT-6.3 Astra designed each instruction set and its
@@ -32,12 +31,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       Each computer has a worked example. Puzzles 2 to 30 also have an optional hint. Once you solve
       it, compare your byte count with a solution we tested. You might find a shorter one.
     </p>
-    <h2>Can an LLM run it?</h2>
+    <h2>Running your program on Qwen</h2>
     <p>
       A small interpreter runs your program and scores it. After you solve the puzzle you can ask a
-      fresh copy of Qwen to run your best program, one instruction at a time. It gets the manual,
-      the bytes and the machine state. It doesn’t get the answer. At the first disagreement you can
-      inspect both results.
+      fresh copy of Qwen to run your best program, one instruction at a time. The prompt includes
+      the manual, the bytes and the machine state, without the answer. At the first disagreement you
+      can inspect both results.
     </p>
     <p>
       Only that comparison needs WebGPU and a model download. Your program stays on your device.
@@ -48,9 +47,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       In the <a href={base + "/lab/"}>original experiment</a> you can give the model a poem, a
       photograph or an executable and watch it invent a language as it reads. There are recordings
       you can play without a GPU.
-    </p>
-    <p>
-      <Byline />
     </p>
   </article>
 </Base>

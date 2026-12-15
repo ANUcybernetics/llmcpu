@@ -8,7 +8,7 @@ const { id } = Astro.props;
 
 <Base
   title="llmcpu · Daily programming puzzle"
-  description="Every day, a language model invents a computer. Can you program it?"
+  description="Write the shortest program you can for a different computer each day."
 >
   <div
     id="play"
@@ -19,56 +19,55 @@ const { id } = Astro.props;
     <noscript>Enable JavaScript to run this computer.</noscript>
     <a hidden id="retry" href={Astro.url.pathname}>Try again</a>
     <div hidden id="game">
-      <aside id="welcome" hidden aria-label="New to llmcpu">
-        <div><strong>New to llmcpu?</strong> Learn to print HELLO, one instruction at a time.</div>
-        <a href={base + "/tutorial/"}>Start tutorial →</a>
-        <button id="skip">Skip</button>
-      </aside>
       <p id="notice" hidden></p>
       <section class="brief">
         <div>
-          <p class="eyebrow" id="edition"></p>
           <h1 id="title"></h1>
-          <p id="credit"></p>
+          <p id="edition"></p>
         </div>
         <div class="goal">
-          <p>Print <strong id="target"></strong> and halt</p>
-          <div id="tiles"></div>
+          <p>Print these bytes, then halt.</p>
+          <div id="tiles" role="list" aria-label="Target bytes"></div>
         </div>
       </section>
+      <aside id="welcome" hidden aria-label="New to llmcpu">
+        <a href={base + "/tutorial/"}>Learn to print HELLO</a>
+        <button id="skip">Skip tutorial</button>
+      </aside>
       <div class="desk">
-        <section class="panel book" id="manual">
-          <h2>Instruction set <small>Tap to insert</small></h2>
+        <section class="book" id="manual">
+          <h2>Instruction set <small>Select to insert</small></h2>
           <div id="ops"></div>
           <a href="#program" class="mobile">Back to program</a>
           <p id="start"></p>
           <p class="key" id="notation"></p>
           <p class="key">Each instruction uses the values it read before making any changes.</p>
           <details id="hint" hidden>
-            <summary>Give me a hint</summary>
+            <summary>Show a hint</summary>
             <p id="clue"></p>
           </details>
           <details>
             <summary>How to play</summary>
             <p>
-              Write a program in pairs of hex digits. Spaces are optional. Click an instruction to
-              try it. Match every target byte in order, then halt. Try to use fewer bytes, then
-              fewer instructions.
+              Type two hex digits per byte, with or without spaces, or select instructions to insert
+              them. Print the target bytes in order and halt. Shorter programs win. If two programs
+              use the same number of bytes, the one that runs in fewer steps wins.
             </p>
             <p id="example"></p>
             <p id="rules"></p>
             <p>
-              Run starts over. Step follows the program one instruction at a time. Reset keeps your
-              code. Press Ctrl or ⌘ + Enter to run.
+              Run starts at the first byte. Step executes one instruction and Back undoes it. Reset
+              clears the machine state and keeps your code. Press Ctrl+Enter or ⌘+Enter to run.
             </p>
           </details>
           <details>
-            <summary>How it was made</summary>
+            <summary>Machine design</summary>
+            <p id="credit"></p>
             <p id="origin"></p>
             <a id="proposal">Read the design record</a>
           </details>
         </section>
-        <section class="panel bench">
+        <section class="bench">
           <div class="editor">
             <h2>
               <label for="program">Program</label><a class="mobile" href="#manual">Manual</a
@@ -86,7 +85,7 @@ const { id } = Astro.props;
             ></textarea>
             <p id="error" role="alert"></p>
             <div class="controls">
-              <button id="run"><span aria-hidden="true">▶</span> Run</button
+              <button id="run">Run</button
               ><button id="back" aria-label="Step back" disabled>Back</button
               ><button id="step">Step</button><button id="reset">Reset</button>
             </div>
@@ -97,7 +96,7 @@ const { id } = Astro.props;
             <pre id="output"></pre>
             <div id="hex"></div>
             <p id="status" role="status"></p>
-            <p class="swipe-tip">Swipe left to step · right to go back</p>
+            <p class="swipe-tip">Swipe left to step or right to go back.</p>
           </div>
           <div id="success" hidden>
             <p id="best"></p>
@@ -107,9 +106,10 @@ const { id } = Astro.props;
             </div>
             <textarea hidden readonly id="fallback" aria-label="Result to copy"></textarea>
             <details id="inventor">
-              <summary>Can an LLM run it?</summary>
+              <summary>Compare with Qwen</summary>
               <p id="estimate"></p>
-              <button id="compare">Run best on GPU</button> <button hidden id="stop">Stop</button>
+              <button id="compare">Run best program on GPU</button>
+              <button hidden id="stop">Stop</button>
               <p role="status" id="progress"></p>
               <div id="comparison"></div>
             </details>

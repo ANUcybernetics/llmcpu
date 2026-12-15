@@ -31,8 +31,8 @@ export function lesson(p: Puzzle, program: string[]) {
   }
   if (done)
     return prompt(
-      "You printed HELLO!",
-      "You halted after the last letter. On today’s machine, tap instructions or type the hex bytes, then press Run. Once it works, see how many bytes you can save.",
+      "You printed HELLO",
+      "You halted after the last letter. On today’s machine, select instructions or type the hex bytes, then press Run. Once it works, see how many bytes you can save.",
       [],
       "",
     );
@@ -48,7 +48,7 @@ export function lesson(p: Puzzle, program: string[]) {
   if (!program.length)
     return prompt(
       "Load the first letter",
-      "A is a register. It holds one number. The number under each letter is its code in hexadecimal (hex). Choose the instruction that puts H in A.",
+      "Register A holds one number. Each letter above has a hexadecimal (hex) code underneath. Load the code for H into A.",
       ["10 40", "10 48", "10 4f"],
       "Each pair of hex digits is a byte. The first byte 10 means load. The next byte is the value. H is 48 in hex.",
     );
@@ -69,9 +69,9 @@ export function lesson(p: Puzzle, program: string[]) {
   if (next.charCodeAt(0) === a) {
     const twice = target.slice(output.length).startsWith("LL");
     return prompt(
-      twice ? "Two letters, one byte" : "Print " + next,
+      twice ? "Print both Ls" : "Print " + next,
       twice
-        ? "The last digit of 4n tells the computer how many extra copies to print. Can you print both Ls in one go?"
+        ? "The last digit of 4n is the number of extra copies to print. Try printing both Ls in one go."
         : "A holds " +
             hex(a) +
             " (“" +

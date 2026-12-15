@@ -13,9 +13,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   <article id="tutorial" data-demo={JSON.stringify(demo)}>
     <div class="brief">
       <div>
-        <p class="eyebrow">Interactive tutorial</p>
         <h1 id="title">Print HELLO</h1>
-        <p>Tap an instruction to run it.</p>
+        <p>Choose an instruction to run it.</p>
       </div>
       <div class="goal">
         <div id="tiles" aria-label="Target letters and hex codes">
@@ -26,7 +25,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       </div>
     </div>
     <div class="lesson">
-      <section class="panel">
+      <section>
         <div aria-live="polite" aria-atomic="true">
           <h2 id="lesson-title"></h2>
           <p id="task"></p>
@@ -37,11 +36,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <p id="explain"></p>
         </details>
         <div hidden id="finish">
-          <a href={base + "/"}>Play today’s puzzle →</a
+          <a href={base + "/"}>Play today’s puzzle</a
           ><a href={base + "/demo/"}>Try HELLO on your own</a>
         </div>
       </section>
-      <section class="panel">
+      <section>
         <h2>Your program <small id="count"></small></h2>
         <pre id="code"></pre>
         <div class="terminal">
@@ -76,7 +75,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     node("lesson-title").textContent = view.title;
     node("task").textContent = view.task;
     node("count").textContent = size + (size === 1 ? " byte" : " bytes");
-    node("code").textContent = program || "Your bytes will appear here";
+    node("code").textContent = program || "—";
     node("output").textContent = view.output || "—";
     node("hex").textContent = dump(state.output);
     node("steps").textContent =
@@ -137,21 +136,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   .brief {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1.5rem;
     flex-wrap: wrap;
-  }
-  #title {
-    font-size: clamp(2rem, 5vw, 3.3rem);
   }
   .lesson {
     display: grid;
-    gap: 1rem;
+    gap: 1.5rem;
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
   #code {
     min-height: 3.5rem;
-    color: var(--model);
+    color: var(--silicon);
     font-size: 1rem;
   }
   #choices {
@@ -163,6 +159,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   #choices:has(> :global(button:nth-child(3):last-child)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  #tip {
+    border: 0;
+    margin-top: 0.35rem;
+  }
   #choices:empty {
     display: none;
   }
@@ -173,20 +173,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     padding: 0.5rem 0.6rem;
   }
   #choices :global(code) {
-    color: var(--model);
+    color: var(--silicon);
     font-size: 1.1rem;
     font-weight: 700;
   }
   #finish:not([hidden]) {
     display: grid;
-    gap: 1rem;
+    gap: 1.5rem;
     margin-top: 1rem;
   }
   #finish a:first-child {
-    background: #006452;
-    color: white;
     padding: 0.7rem 1rem;
-    border-radius: 7px;
+    border-radius: var(--radius);
     text-decoration: none;
     font-weight: 650;
     text-align: center;
@@ -213,9 +211,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     h2 {
       margin-bottom: 0.4rem;
       font-size: 1.1rem;
-    }
-    .panel {
-      padding: 0.8rem;
     }
     .controls {
       margin-top: 0.45rem;
