@@ -1,0 +1,552 @@
+:root {
+  --content-width: 68rem;
+  --ground: light-dark(#f6f5ef, #10191b);
+  --paper: light-dark(#fffefa, #1c282d);
+  --ink: light-dark(#172a2d, #f6f5ef);
+  --muted: light-dark(#526368, #afc0c4);
+  --line: light-dark(#d4d9d5, #3a4a50);
+  --silicon: light-dark(#006a58, #80ebc9);
+  --model: light-dark(#6345af, #cbbaff);
+  --diverge: light-dark(#a33a0a, #ffad7f);
+}
+
+body {
+  background-image: radial-gradient(var(--line) 0.55px, transparent 0.7px);
+  background-size: 16px 16px;
+}
+
+header,
+footer {
+  background: var(--ground);
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  letter-spacing: -0.06em;
+}
+
+.wordmark::before {
+  content: "";
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--silicon);
+  box-shadow:
+    inset 0 0 0 4px var(--ground),
+    inset 0 0 0 6px var(--silicon);
+  outline: 2px dashed var(--silicon);
+}
+
+nav a[aria-current] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--silicon);
+  text-underline-offset: 6px;
+}
+
+.brief,
+.desk {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  gap: 1.5rem;
+}
+
+.brief {
+  align-items: center;
+  margin: 0.35rem 0 1.5rem;
+}
+
+.eyebrow,
+.terminal h3,
+.registers,
+#hex,
+#start,
+.key b,
+#ops,
+#tiles,
+#count,
+.goal strong,
+#steps {
+  font-family: var(--font-mono);
+}
+
+.eyebrow,
+.terminal h3 {
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--silicon);
+}
+
+#title {
+  font-size: clamp(2.25rem, 5vw, 3.8rem);
+  letter-spacing: -0.055em;
+  margin: 0.28rem 0;
+  overflow-wrap: anywhere;
+}
+
+#credit,
+.key,
+#start,
+small,
+#storage {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.goal p {
+  font-size: 1.2rem;
+}
+
+.goal strong {
+  color: var(--silicon);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#tiles {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+#tiles span {
+  display: grid;
+  min-width: 2.9rem;
+  padding: 0.36rem 0.45rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1.45rem;
+  box-shadow: 0 2px 0 var(--line);
+}
+
+#tiles small {
+  font-size: 0.78rem;
+}
+
+#tiles .exact {
+  background: var(--silicon-soft);
+  border-color: var(--silicon);
+}
+
+#tiles .wrong,
+#tiles .misplaced {
+  background: var(--diverge-soft);
+  border-color: var(--diverge);
+}
+
+.desk {
+  align-items: start;
+}
+
+.panel,
+dialog {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: clamp(1rem, 2vw, 1.6rem);
+  box-shadow:
+    0 3px 6px #172a2d08,
+    0 14px 34px #172a2d06;
+}
+
+h2,
+.registers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+h2 {
+  font-size: 1.28rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 1rem;
+}
+
+small {
+  font-weight: 450;
+  letter-spacing: normal;
+}
+
+button,
+summary {
+  min-height: 42px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+#ops button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 5.3rem 1fr;
+  align-items: center;
+  text-align: left;
+  gap: 0.65rem;
+  padding: 0.58rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 0.9rem;
+  font-weight: 450;
+}
+
+#ops b {
+  text-align: center;
+  padding: 0.23rem 0.15rem;
+  background: var(--model-soft);
+  color: var(--model);
+  border-radius: 5px;
+}
+
+#ops button:hover {
+  background: var(--model-soft);
+}
+
+#start {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.82rem;
+}
+
+.key {
+  margin-bottom: 0.65rem;
+}
+
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 0.7rem;
+}
+
+summary {
+  padding-top: 0.8rem;
+}
+
+details p {
+  margin: 0.6rem 0;
+}
+
+textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  padding: 0.85rem;
+  font: 1rem/1.65 var(--font-mono);
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--ground);
+}
+
+textarea:focus {
+  outline: 2px solid var(--silicon);
+}
+
+#error {
+  color: var(--diverge);
+  font-weight: 550;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.controls button {
+  padding-inline: 1.1rem;
+}
+
+#run,
+#insert,
+#copy {
+  background: #006452;
+  color: white;
+  border-color: transparent;
+}
+
+#run:hover,
+#insert:hover,
+#copy:hover {
+  background: #004936;
+}
+
+#run span {
+  font-size: 0.78em;
+  margin-right: 0.25rem;
+}
+
+#reset {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.terminal {
+  background: #142b2e;
+  color: #e2f6ef;
+  padding: 1rem 1.2rem;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.registers {
+  font-size: 0.85rem;
+  border-bottom: 1px solid #375154;
+  padding-bottom: 0.75rem;
+  white-space: pre-wrap;
+  flex-wrap: wrap;
+}
+
+.terminal h3 {
+  color: #a4bcb8;
+  margin-top: 1rem;
+}
+
+#output {
+  font-size: 1.55rem;
+  min-height: 2.4rem;
+  color: #83f4c3;
+}
+
+pre,
+#hex {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#hex {
+  font-size: 0.85rem;
+  color: #b3c9c6;
+}
+
+#status {
+  margin-top: 0.65rem;
+  font-size: 0.94rem;
+}
+
+#assembly {
+  max-height: 14rem;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+#assembly span {
+  display: block;
+}
+
+#assembly .active {
+  background: var(--silicon-soft);
+  color: var(--silicon);
+  font-weight: 700;
+}
+
+#success,
+#notice {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--silicon-soft);
+  border-radius: 8px;
+}
+
+#best {
+  font-weight: 650;
+}
+
+#comparison {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+#comparison pre {
+  margin: 0.6rem 0;
+}
+
+dialog {
+  color: var(--ink);
+  max-width: 90%;
+}
+
+dialog::backdrop {
+  background: #142b2e80;
+}
+
+#value {
+  display: block;
+  width: 100%;
+  margin: 1rem 0;
+  font-family: var(--font-mono);
+}
+
+.mobile {
+  display: none;
+}
+
+@media (width <= 760px) {
+  .brief,
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .brief {
+    margin: 0 0 1rem;
+  }
+
+  #tiles span {
+    min-width: 2rem;
+    font-size: 1.12rem;
+    padding: 0.2rem 0.38rem;
+  }
+
+  #ops button {
+    font-size: 0.79rem;
+    padding: 0.25rem 0;
+    grid-template-columns: 4rem 1fr;
+  }
+
+  .book h2 {
+    margin-bottom: 0.6rem;
+  }
+
+  .mobile {
+    display: inline;
+    margin-left: auto;
+    font-size: 0.9rem;
+  }
+
+  .controls button {
+    padding-inline: 0.75rem;
+  }
+
+  .registers {
+    font-size: 0.76rem;
+  }
+
+  #start {
+    margin-top: 0.4rem;
+  }
+
+  .key {
+    font-size: 0.82rem;
+  }
+
+  .book details:not([open]) {
+    display: inline-block;
+    margin-right: 0.55rem;
+    font-size: 0.85rem;
+    margin-top: 0;
+  }
+}
+
+@media (width <= 760px) {
+  .bench {
+    display: contents;
+  }
+
+  .editor {
+    grid-row: 1;
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .editor h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .editor .controls {
+    margin: 0.6rem 0 0;
+  }
+
+  #program {
+    height: 3.6rem;
+  }
+
+  #listing {
+    grid-row: 5;
+  }
+
+  #listing,
+  #assembly,
+  #success {
+    min-width: 0;
+  }
+
+  .book {
+    grid-row: 4;
+  }
+
+  #success {
+    grid-row: 3;
+    margin: 0;
+  }
+
+  .terminal {
+    grid-row: 2;
+    min-width: 0;
+    padding: 0.7rem 1rem;
+  }
+
+  .terminal h3 {
+    margin-top: 0.55rem;
+  }
+
+  #output {
+    min-height: 1.8rem;
+    font-size: 1.22rem;
+  }
+
+  #status {
+    margin-top: 0.25rem;
+  }
+
+  .brief {
+    gap: 0.55rem;
+  }
+
+  .goal {
+    gap: 0.4rem;
+  }
+
+  .goal p {
+    font-size: 1rem;
+  }
+
+  #tiles {
+    gap: 3px;
+  }
+
+  #tiles span {
+    min-width: 1.75rem;
+    padding: 0.1rem 0.28rem;
+  }
+}

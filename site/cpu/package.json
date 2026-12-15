@@ -1,0 +1,22 @@
+{
+  "name": "llmcpu",
+  "version": "0.1.0",
+  "bin": {
+    "llmcpu": "./cli.mjs"
+  },
+  "files": [
+    "lib",
+    "cli.mjs"
+  ],
+  "type": "module",
+  "exports": "./index.ts",
+  "publishConfig": {
+    "exports": "./lib/index.js"
+  },
+  "scripts": {
+    "prepack": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

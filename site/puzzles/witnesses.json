@@ -1,0 +1,47 @@
+[
+  {
+    "why": "Use the print instruction that advances A by a chosen distance.",
+    "hex": "2b 24 40 38 40 37 40 ff"
+  },
+  { "why": "Alternate registers without reloading.", "hex": "31 50 50 50 40 ff" },
+  { "why": "A backwards jump can include an increment.", "hex": "31 21 50 01 ff" },
+  { "why": "Toggle case and advance after printing.", "hex": "50 50 21 50 50 21 50 40 ff" },
+  { "why": "The stride itself grows after every print.", "hex": "31 50 50 50 50 40 ff" },
+  { "why": "Mix XOR with repeated output.", "hex": "32 22 32 ff" },
+  {
+    "why": "Increment a register while moving it behind its twin.",
+    "hex": "32 50 50 50 50 50 40 ff"
+  },
+  { "why": "Padding changes the next stride.", "hex": "21 50 50 50 50 40 ff" },
+  { "why": "Print and subtract a fixed stride.", "hex": "32 50 50 22 40 ff" },
+  {
+    "why": "Copy an offset into the second register to skip a letter.",
+    "hex": "50 32 50 50 40 31 50 ff"
+  },
+  { "why": "A loop body can print twice.", "hex": "10 41 21 50 02 ff" },
+  { "why": "Emit different masks without modifying A.", "hex": "40 31 32 33 34 ff" },
+  { "why": "Advance two independent sequences.", "hex": "50 50 50 40 ff" },
+  { "why": "Combine repeated output with a destructive print.", "hex": "40 50 40 50 31 ff" },
+  { "why": "Toggle a pair of bits.", "hex": "32 50 50 50 40 ff" },
+  { "why": "Combine the initial values then reuse a saved value.", "hex": "50 40 21 40 27 40 ff" },
+  {
+    "why": "A repeat instruction changes the position of the next print.",
+    "hex": "31 50 50 50 40 ff"
+  },
+  { "why": "Alternate which register leads.", "hex": "50 50 50 50 40 50 ff" },
+  { "why": "Use the initial stride.", "hex": "50 50 50 50 40 22 ff" },
+  { "why": "Start the backwards sequence at PC zero.", "hex": "50 50 50 50 40 ff" },
+  { "why": "Use the two initial letters in turn.", "hex": "31 50 50 50 50 40 ff" },
+  {
+    "why": "The sum and the old accumulator become the new pair.",
+    "hex": "21 40 21 40 21 40 22 40 23 40 ff"
+  },
+  { "why": "Skip values during an ascending run.", "hex": "50 50 50 21 50 50 21 40 ff" },
+  { "why": "Exchange before advancing the digit.", "hex": "50 50 21 40 ff" },
+  { "why": "Account for the address of each print.", "hex": "50 50 50 50 40 ff" },
+  { "why": "Move the registers in opposite directions.", "hex": "31 50 50 50 40 ff" },
+  { "why": "Alternate XOR and adding before output.", "hex": "22 50 50 22 22 ff" },
+  { "why": "An increasing stride begins after preparing A.", "hex": "22 31 50 50 50 40 ff" },
+  { "why": "Interleave rising letters.", "hex": "21 50 50 50 50 40 ff" },
+  { "why": "Put two different print instructions in a loop.", "hex": "21 50 00 ff" }
+]

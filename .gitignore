@@ -6,3 +6,5 @@ node_modules/
 # programs toolchain intermediates (the .elf, disasm.txt and lines.json outputs are committed)
 /programs/*/*.o
 /programs/*.o
+/site/cpu/lib/
+/site/public/llmcpu-*.tgz

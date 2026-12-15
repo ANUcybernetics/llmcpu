@@ -1,0 +1,12 @@
+---
+import Puzzle from "../components/Puzzle.astro";
+import { collection, demo } from "../../puzzles/collection";
+export function getStaticPaths() {
+  return [...collection, demo].map(({ id }) => ({
+    params: { id: String(id || "demo") },
+    props: { id },
+  }));
+}
+---
+
+<Puzzle id={Astro.props.id} />

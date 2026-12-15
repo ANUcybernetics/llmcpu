@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/Base.astro";
+import { collection } from "../../puzzles/collection";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<Base title="Archive · llmcpu" description="Play previous daily programming puzzles.">
+  <article class="prose">
+    <h1>Archive</h1>
+    <p>A new computer at midnight UTC. Your best scores stay in this browser.</p>
+    <p><a href={base + "/demo/"}>Practise on Carbon copy</a></p>
+    <ul>
+      {collection.toReversed().map((p) => <li
+        hidden
+        data-date={p.date}
+        data-key={"llmcpu:" + p.version + ":" + p.id}
+      >
+        <a href={base + "/" + p.id + "/"}
+          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong> <span></span></a
+        >
+      </li>)}
+    </ul>
+  </article>
+</Base>
+<script>
+  const day = new Date().toISOString().slice(0, 10);
+  for (const row of document.querySelectorAll<HTMLElement>("li[data-date]")) {
+    if (row.dataset.date! > day) continue;
+    row.hidden = false;
+    try {
+      const best = JSON.parse(localStorage.getItem(row.dataset.key!) ?? "{}").best;
+      if (best) row.querySelector("span")!.textContent = best.split(" ").length + " bytes";
+    } catch {
+      /* Scores are optional. */
+    }
+  }
+</script>
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  a:hover strong {
+    text-decoration: underline;
+  }
+  time,
+  span {
+    font: 0.85rem var(--font-mono);
+    color: var(--muted);
+  }
+  span {
+    margin-left: auto;
+    color: var(--silicon);
+  }
+</style>

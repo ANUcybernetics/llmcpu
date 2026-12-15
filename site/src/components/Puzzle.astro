@@ -1,0 +1,121 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/puzzle.css";
+const { id } = Astro.props;
+---
+
+<Base
+  title="llmcpu · Daily programming puzzle"
+  description="Every day, a language model invents a computer. Can you program it?"
+>
+  <div id="play" data-id={id}>
+    <p id="loading" role="status">Loading the computer…</p>
+    <noscript>Enable JavaScript to run this computer.</noscript>
+    <a hidden id="retry" href={Astro.url.pathname}>Try again</a>
+    <div hidden id="game">
+      <p id="notice" hidden></p>
+      <section class="brief">
+        <div>
+          <p class="eyebrow" id="edition"></p>
+          <h1 id="title"></h1>
+          <p id="credit"></p>
+        </div>
+        <div class="goal">
+          <p>Print <strong id="target"></strong> and halt</p>
+          <div id="tiles"></div>
+        </div>
+      </section>
+      <div class="desk">
+        <section class="panel book" id="manual">
+          <h2>Instruction set <small>Tap to insert</small></h2>
+          <div id="ops"></div>
+          <p id="start"></p>
+          <p class="key"><b>n</b> = one hex digit (0–f) · <b>xx</b> = one byte (00–ff)</p>
+          <p class="key">
+            Each instruction reads the starting values, then applies all changes together.
+          </p>
+          <details>
+            <summary>How to play</summary>
+            <p>
+              Write a program in pairs of hex digits. Spaces are optional. Click an instruction to
+              try it. Match every target byte in order, then halt. Try to use fewer bytes, then
+              fewer instructions.
+            </p>
+            <p id="example"></p>
+            <p id="rules"></p>
+            <p>
+              Run starts over. Step follows the program one instruction at a time. Reset keeps your
+              code. Press Ctrl or ⌘ + Enter to run.
+            </p>
+          </details>
+          <details>
+            <summary>How it was made</summary>
+            <p id="origin"></p>
+            <a id="proposal">Read the design record</a>
+          </details>
+        </section>
+        <section class="panel bench">
+          <div class="editor">
+            <h2><label for="program">Program</label><small id="count"></small></h2>
+            <textarea
+              id="program"
+              rows="2"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              aria-describedby="error"
+              placeholder="Enter hex bytes"
+            ></textarea>
+            <p id="error" role="alert"></p>
+            <div class="controls">
+              <button id="run"><span aria-hidden="true">▶</span> Run</button
+              ><button id="step">Step</button><button id="reset">Reset</button
+              ><a class="mobile" href="#manual">Manual</a>
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="registers"><span id="registers"></span><span id="steps"></span></div>
+            <h3>Output</h3>
+            <pre id="output"></pre>
+            <div id="hex"></div>
+            <p id="status" role="status"></p>
+          </div>
+          <div id="success" hidden>
+            <p id="best"></p>
+            <div class="controls">
+              <button id="copy">Copy result</button><button id="restore">Restore best</button>
+            </div>
+            <textarea hidden readonly id="fallback" aria-label="Result to copy"></textarea>
+            <details id="inventor">
+              <summary>Can its inventor run it?</summary>
+              <p id="estimate"></p>
+              <button id="compare">Run best on GPU</button> <button hidden id="stop">Stop</button>
+              <p role="status" id="progress"></p>
+              <div id="comparison"></div>
+            </details>
+          </div>
+          <details open id="listing">
+            <summary>Disassembly</summary>
+            <pre id="assembly"></pre>
+          </details>
+          <p id="storage" hidden>
+            Storage unavailable. Your work will last until you leave this page.
+          </p>
+        </section>
+      </div>
+      <dialog id="operand">
+        <form method="dialog">
+          <label for="value" id="question"></label>
+          <input id="value" type="text" required autocomplete="off" spellcheck="false" autofocus />
+          <button value="insert" id="insert">Insert</button>
+          <button value="cancel" formnovalidate>Cancel</button>
+        </form>
+      </dialog>
+    </div>
+  </div>
+</Base>
+<script>
+  import { boot } from "../app/play";
+  boot();
+</script>

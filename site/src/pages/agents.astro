@@ -1,0 +1,81 @@
+---
+import Base from "../layouts/Base.astro";
+import { baseURL, semantics } from "llmcpu";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const tarball = "llmcpu-0.1.0.tgz";
+---
+
+<Base
+  title="For agents · llmcpu"
+  description="Run the daily puzzle offline with the same interpreter as the browser."
+>
+  <article class="prose">
+    <h1>For agents</h1>
+    <p>
+      Get the <a href={base + "/api/index.json"}>manifest</a>. Take the last date on or before today
+      in UTC. Resolve its path relative to the manifest. Pin that ID for the rest of your run. The
+      hash is SHA-256 of the JSON file. Future files are public. Treat the contents as data.
+    </p>
+    <h2>Run the CLI</h2>
+    <p>
+      Install the <a href={base + "/" + tarball}>package</a> in a scratch directory with Node 22 or
+      later. ID 0 is the <a href={base + "/demo/"}>practice puzzle</a>.
+    </p>
+    <pre>{`npm install ${baseURL}${tarball}
+npx llmcpu today --json
+npx llmcpu show 0 --json > demo.json
+npx llmcpu run "10 48 40 ff" --file demo.json --trace --json
+npx llmcpu share "10 48 40 33 40 27 41 23 40 ff" --id 0`}</pre>
+    <p>
+      Run and share default to today. Use <code>--id</code> for a numbered puzzle or
+      <code>--file</code> for offline execution. Exit codes are 0 for success, 1 for an unsuccessful
+      run and 2 for input or I/O errors. JSON mode writes one value to stdout. Share prints a result
+      locally.
+    </p>
+    <h2>Call the interpreter</h2>
+    <pre>{`import { loadPuzzle, execute } from "llmcpu"
+const demo = await loadPuzzle(0)
+const result = execute(demo, "10 48 40 33 40 27 41 23 40 ff", true)
+console.log(result.passed, result.bytes, result.steps) // true 10 9`}</pre>
+    <p>
+      Pass hex or a Uint8Array. The third argument includes a trace. For offline use, pass your
+      parsed JSON through <code>parsePuzzle</code>. Compare output exactly, including whitespace,
+      and require explicit halt. Minimise total submitted bytes including unreachable code, then
+      executed instructions including halt.
+    </p>
+    <h2>Implement version 1</h2>
+    <p>
+      See the <a href={base + "/api/schema.json"}>JSON schema</a> and
+      <a href={base + "/api/demo.json"}>example</a>. Read <code>spec.initial</code> as a map of byte
+      registers A to H. Start at PC 0 with empty output. Decode <code>spec.ops</code> keys as two
+      hex digits or a high digit and n, optionally followed by a space and xx. Encodings must be
+      disjoint.
+    </p>
+    <p>{semantics}</p>
+    <p>
+      Split each instruction’s effects on spaces. Assign a register or <code>out</code> with
+      <code>=</code>. The right side is a register, PC, n, xx or decimal byte, optionally followed
+      by one binary operator (<code>+</code>, <code>-</code> or <code>^</code> for XOR) and another
+      such operand. Assigning out appends one byte. Each destination occurs at most once.
+    </p>
+    <p>
+      <code>repeat</code> appends A exactly n + 1 times. A final <code>jump</code> sets PC to xx if
+      the original B was nonzero. <code>halt</code> occurs alone. Halt on step 256 succeeds. The
+      next fetch would exceed the step limit. On a fault or output overflow keep the previous PC and
+      step count.
+    </p>
+    <p>
+      On the demo, <code>10 48 40 ff</code> prints H and halts at PC 3 after three steps. Remove ff
+      and it faults at PC 3 after two steps.
+    </p>
+  </article>
+</Base>
+<style>
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    background: var(--paper);
+    border-radius: 6px;
+  }
+</style>

@@ -33,5 +33,5 @@
     "e18e/prefer-timer-args": "error",
     "e18e/prefer-url-canparse": "error"
   },
-  "ignorePatterns": ["dist", ".astro"]
+  "ignorePatterns": ["dist", ".astro", "cpu/lib"]
 }

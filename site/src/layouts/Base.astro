@@ -12,8 +12,10 @@ const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const here = Astro.url.pathname.replace(/\/$/, "");
 const nav = [
-  { href: `${base}/`, label: "machine", match: base },
-  { href: `${base}/about/`, label: "about", match: `${base}/about` },
+  { href: `${base}/`, label: "Today", match: base },
+  { href: `${base}/archive/`, label: "Archive", match: `${base}/archive` },
+  { href: `${base}/agents/`, label: "For agents", match: `${base}/agents` },
+  { href: `${base}/about/`, label: "About", match: `${base}/about` },
 ];
 ---
 
@@ -40,12 +42,15 @@ const nav = [
       </nav>
     </header>
     <main id="content">
-      <slot />
+      {here.includes("/lab") && <p class="lab-links">
+        <a href={`${base}/lab/`}>Lab</a> · <a href={`${base}/lab/about/`}>Technical notes</a>
+      </p>}<slot />
     </main>
     <footer>
       <p class="muted">
-        A <a href="https://cybernetics.anu.edu.au">School of Cybernetics</a> experiment. Everything
-        runs in your browser; nothing you feed it leaves your machine.
+        <a href={`${base}/lab/`}>Lab</a> · A
+        <a href="https://cybernetics.anu.edu.au">School of Cybernetics</a> experiment. Everything
+        runs in your browser. Your input stays on your machine.
         <a href="https://github.com/ANUcybernetics/llmcpu">Source on GitHub</a>.
       </p>
     </footer>
@@ -53,6 +58,9 @@ const nav = [
 </html>
 
 <style>
+  .lab-links {
+    margin-bottom: 1rem;
+  }
   header {
     display: flex;
     flex-wrap: wrap;
