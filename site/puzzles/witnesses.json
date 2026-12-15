@@ -3,57 +3,120 @@
     "why": "Use the print instruction that advances A by a chosen distance.",
     "hex": "2b 24 40 38 40 37 40 ff"
   },
-  { "why": "Alternate registers without reloading.", "hex": "31 50 50 50 40 ff" },
-  { "why": "A backwards jump can include an increment.", "hex": "31 21 50 01 ff" },
-  { "why": "Toggle case and advance after printing.", "hex": "50 50 21 50 50 21 50 40 ff" },
   {
-    "hex": "10 41 31 50 50 50 50 50 40 ff",
-    "why": "Adjust the initial stride before accelerating."
-  },
-  { "why": "Mix XOR with repeated output.", "hex": "32 22 32 ff" },
-  {
-    "why": "Increment a register while moving it behind its twin.",
-    "hex": "32 50 50 50 50 50 40 ff"
-  },
-  { "why": "Padding changes the next stride.", "hex": "21 50 50 50 50 40 ff" },
-  { "why": "Print and subtract a fixed stride.", "hex": "32 50 50 22 40 ff" },
-  {
-    "why": "Copy an offset into the second register to skip a letter.",
-    "hex": "50 32 50 50 40 31 50 ff"
-  },
-  { "hex": "10 48 40 10 4f 50 00 ff", "why": "Loop over a pair of different letters." },
-  { "why": "Emit different masks without modifying A.", "hex": "40 31 32 33 34 ff" },
-  { "why": "Advance two independent sequences.", "hex": "50 50 50 40 ff" },
-  { "why": "Combine repeated output with a destructive print.", "hex": "40 50 40 50 31 ff" },
-  { "why": "Toggle a pair of bits.", "hex": "32 50 50 50 40 ff" },
-  {
-    "hex": "50 40 30 31 32 33 ff",
-    "why": "Use the old accumulator as the base for printing digits."
+    "why": "Rotate B out of the way, then bounce between A and N.",
+    "hex": "10 20 20 20 20 40 ff"
   },
   {
-    "why": "A repeat instruction changes the position of the next print.",
-    "hex": "31 50 50 50 40 ff"
-  },
-  { "why": "Alternate which register leads.", "hex": "50 50 50 50 40 50 ff" },
-  { "why": "Use the initial stride.", "hex": "50 50 50 50 40 22 ff" },
-  { "why": "Start the backwards sequence at PC zero.", "hex": "50 50 50 50 40 ff" },
-  {
-    "hex": "10 4c 40 10 45 37 40 10 56 40 10 45 50 40 ff",
-    "why": "Prepare the last letter in the second register."
+    "why": "Printing S leaves lowercase s. Subtract eleven to start the alternating run.",
+    "hex": "50 2b 50 50 50 50 40 60 ff"
   },
   {
-    "hex": "40 50 40 50 40 33 32 ff",
-    "why": "Add the two ASCII digits to reach a lowercase letter."
+    "why": "Push three letters while printing them, bypass the stack for the centre, then pop.",
+    "hex": "20 52 20 41 20 43 10 45 30 30 30 ff"
   },
-  { "why": "Skip values during an ascending run.", "hex": "50 50 50 21 50 50 21 40 ff" },
-  { "why": "Exchange before advancing the digit.", "hex": "50 50 21 40 ff" },
   {
-    "hex": "40 21 50 50 50 40 ff",
-    "why": "Account for the positions of the earlier instructions."
+    "why": "A zero adjustment changes the parity of the PC.",
+    "hex": "20 30 40 30 40 30 40 30 40 30 ff"
   },
-  { "why": "Move the registers in opposite directions.", "hex": "31 50 50 50 40 ff" },
-  { "why": "Alternate XOR and adding before output.", "hex": "22 50 50 22 22 ff" },
-  { "why": "An increasing stride begins after preparing A.", "hex": "22 31 50 50 50 40 ff" },
-  { "hex": "50 33 40 31 50 40 ff", "why": "Interleave masked output with the rising letters." },
-  { "hex": "31 50 04 ff 21 31 50 04 ff", "why": "Use repeated output in a loop." }
+  {
+    "why": "Switch at the end of each run. The other bracket waits in B.",
+    "hex": "40 20 20 20 40 20 20 40 ff"
+  },
+  {
+    "why": "Loop three times, reflecting the symbol after each group.",
+    "hex": "12 30 00 ff"
+  },
+  {
+    "why": "Skip halt on the first A at the end of ABRA. D arms the return jump.",
+    "hex": "30 21 40 50 06 ff 22 30 70 60 00"
+  },
+  {
+    "why": "Hold the last digit on the descent. Negate the stride while printing the punctuation.",
+    "hex": "10 10 40 30 10 10 40 ff"
+  },
+  {
+    "why": "Keep the N in reserve while printing I.",
+    "hex": "10 10 40 29 60 35 10 40 37 40 ff"
+  },
+  {
+    "why": "Include the space in the loop and handle the final pair separately.",
+    "hex": "10 20 50 00 10 20 40 ff"
+  },
+  {
+    "why": "Encode the XOR differences of the letters.",
+    "hex": "14 11 14 15 16 17 50 13 ff"
+  },
+  {
+    "why": "Change the vowel and rewind in the same instruction.",
+    "hex": "10 20 30 40 50 00 ff"
+  },
+  {
+    "why": "A complete rotation restores all three cups before the two swaps.",
+    "hex": "50 50 50 30 30 ff"
+  },
+  {
+    "why": "The same wheel produces both syllables with one adjustment.",
+    "hex": "10 10 10 48 10 10 20 ff"
+  },
+  {
+    "why": "Negate the stride before printing the summit.",
+    "hex": "20 10 10 10 30 10 10 10 50 ff"
+  },
+  {
+    "why": "Loop over the punctuated digits and print zero outside the loop.",
+    "hex": "10 20 20 40 00 60 30 ff"
+  },
+  {
+    "why": "Leap over the halt, rearm the counter and jump back while advancing the year.",
+    "hex": "10 20 10 60 06 ff 81 70 00"
+  },
+  {
+    "why": "Invert the weave at the dash.",
+    "hex": "10 10 10 10 60 10 10 10 20 ff"
+  },
+  {
+    "why": "Use two short writes so their missing 0x40 bits cancel.",
+    "hex": "3f 10 50 35 10 4e 20 ff"
+  },
+  {
+    "why": "After the initial rotation, S and I can trade places until P replaces S.",
+    "hex": "10 20 30 20 20 30 20 20 40 50 30 20 30 ff"
+  },
+  {
+    "why": "Print the peak twice without evicting the smallest power.",
+    "hex": "10 10 10 30 30 40 40 40 ff"
+  },
+  {
+    "why": "Alternate the directions of travel on the two strands.",
+    "hex": "10 20 10 20 10 20 10 20 10 30 ff"
+  },
+  {
+    "why": "Enter the operand as code on the second pass.",
+    "hex": "10 47 48 50 01 ff"
+  },
+  {
+    "why": "Turn twice each way, then take the stationary letter.",
+    "hex": "10 10 20 20 30 ff"
+  },
+  {
+    "why": "The pair of reflections restores the initial bracket for the loop.",
+    "hex": "10 20 10 30 00 ff"
+  },
+  {
+    "why": "The first two digits generate the rest by addition, apart from an extra 1.",
+    "hex": "33 41 20 20 20 10 20 50 ff"
+  },
+  {
+    "why": "Share the boundary between adjacent pairs.",
+    "hex": "10 30 00 ff"
+  },
+  {
+    "why": "Replay the call, letting the branch supply the punctuation.",
+    "hex": "10 13 13 1e 30 00 ff"
+  },
+  {
+    "why": "Swap L and O into place. Save W while the literal punctuation prints.",
+    "hex": "23 40 70 30 18 50 2c 50 20 28 13 30 28 30 50 21 ff"
+  }
 ]

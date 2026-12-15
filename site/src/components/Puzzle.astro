@@ -1,5 +1,5 @@
 ---
-import { credits } from "../../puzzles/collection";
+import { guides } from "../../puzzles/collection";
 import Base from "../layouts/Base.astro";
 import "../styles/puzzle.css";
 const { id } = Astro.props;
@@ -12,7 +12,7 @@ const { id } = Astro.props;
   <div
     id="play"
     data-id={id}
-    data-credits={JSON.stringify(id === undefined ? credits : { [id]: credits[id] })}
+    data-guides={JSON.stringify(id === undefined ? guides : { [id]: guides[id] })}
   >
     <p id="loading" role="status">Loading the computer…</p>
     <noscript>Enable JavaScript to run this computer.</noscript>
@@ -36,8 +36,12 @@ const { id } = Astro.props;
           <div id="ops"></div>
           <a href="#program" class="mobile">Back to program</a>
           <p id="start"></p>
-          <p class="key"><b>n</b> = one hex digit (0–f) · <b>xx</b> = one byte (00–ff)</p>
+          <p class="key" id="notation"></p>
           <p class="key">Each instruction uses the values it read before making any changes.</p>
+          <details id="hint" hidden>
+            <summary>Give me a hint</summary>
+            <p id="clue"></p>
+          </details>
           <details>
             <summary>How to play</summary>
             <p>
@@ -78,7 +82,7 @@ const { id } = Astro.props;
               ><a class="mobile" href="#manual">Manual</a>
             </div>
           </div>
-          <div class="terminal">
+          <div id="console" class="terminal">
             <div class="registers"><span id="registers"></span><span id="steps"></span></div>
             <h3>Output</h3>
             <pre id="output"></pre>
@@ -93,7 +97,7 @@ const { id } = Astro.props;
             </div>
             <textarea hidden readonly id="fallback" aria-label="Result to copy"></textarea>
             <details id="inventor">
-              <summary>Can its inventor run it?</summary>
+              <summary>Can an LLM run it?</summary>
               <p id="estimate"></p>
               <button id="compare">Run best on GPU</button> <button hidden id="stop">Stop</button>
               <p role="status" id="progress"></p>

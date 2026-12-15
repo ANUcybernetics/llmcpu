@@ -1,3 +1,4 @@
+import { storageKey } from "./puzzle-key";
 import {
   loadPuzzle,
   execute,
@@ -37,12 +38,27 @@ const notice = (message: string) => {
   el("notice").replaceChildren(message, " ", a);
   el("notice").hidden = false;
 };
+const literalPrint = /print (\d+)(?=,|$)/;
+// Keep the compact ISA notation in the portable manual. Show ASCII beside
+// literal prints in the browser so players can read them alongside the target.
+function instruction(code: string) {
+  return describe(code)
+    .replace("if B ≠ 0", "if old B ≠ 0")
+    .replace(literalPrint, (label, n) => {
+      const value = Number(n);
+      return value === 32
+        ? label + " (space)"
+        : value > 32 && value < 127
+          ? label + " (“" + String.fromCharCode(value) + "”)"
+          : label;
+    });
+}
 function play(p: Puzzle) {
   const {
     spec: s,
     challenge: { output: target },
   } = p;
-  const key = "llmcpu:" + p.version + ":" + p.id;
+  const key = storageKey(p);
   let best = "",
     history: number[] = [];
   let state = reset(s);
@@ -99,28 +115,43 @@ function play(p: Puzzle) {
   );
   text("title", p.name);
   document.title = p.name + " · llmcpu";
-  const credits = JSON.parse(el("play").dataset.credits!);
+  const guide = JSON.parse(el("play").dataset.guides!)[p.id];
+  if (guide?.hint) {
+    el("hint").hidden = false;
+    text("clue", guide.hint);
+  }
   text(
     "credit",
-    p.id ? "CPU design · " + (credits[p.id] ?? p.designer) : "Hand-written practice computer",
+    p.id ? "CPU design · " + (guide?.credit ?? p.designer) : "Hand-written practice computer",
   );
   text(
     "origin",
-    p.id
-      ? "We gave Qwen the word “" +
+    p.id > 1
+      ? "Astra designed this computer and its target together. We checked a solution with the same interpreter you use here. Qwen can try your program after you solve it."
+      : p.id
+        ? "We gave Qwen the word “" +
           p.source +
           "”, a design prompt and a choice of operations. It filled in three instructions and the starting values. Some choices were fixed. We supplied load, print and halt, then chose a target and checked a solution."
-      : "This machine tests the rules used by the daily puzzles.",
+        : "This machine tests the rules used by the daily puzzles.",
   );
   el<HTMLAnchorElement>("proposal").href = new URL(p.provenanceUrl, base).href;
   text("target", printable(target));
   text("start", rules(s));
-  text("rules", semantics);
-  const example = "10 21 40 ff";
+  const ops = Object.keys(s.ops);
   text(
-    "example",
-    example + " loads 21 (hex), prints " + printable(execute(p, example).output) + " and halts.",
+    "notation",
+    [
+      ops.some((k) => k.includes("n")) ? "n = one hex digit (0–f)" : "",
+      ops.some((k) => k.includes("xx")) ? "xx = one byte (00–ff)" : "",
+      target.includes(32) ? "␣ = space" : "",
+      "Numbers in formulas are decimal.",
+    ]
+      .filter(Boolean)
+      .join(" · "),
   );
+  text("rules", semantics);
+  const example = guide?.example ?? "10 21 40 ff";
+  text("example", example + " prints “" + printable(execute(p, example).output) + "” and halts.");
   if (id === undefined && p.date !== opened && p.id)
     notice("No puzzle scheduled today. Showing " + p.date + ".");
   setInterval(() => {
@@ -130,7 +161,7 @@ function play(p: Puzzle) {
     const tile = document.createElement("span"),
       label = document.createElement("small");
     label.textContent = hex(v);
-    tile.append(printable([v]), label);
+    tile.append(v === 32 ? "␣" : printable([v]), label);
     el("tiles").append(tile);
     return tile;
   });
@@ -141,7 +172,11 @@ function play(p: Puzzle) {
       tile.title = showScore ? row[i] : "";
       tile.setAttribute(
         "aria-label",
-        printable([target[i]]) + " hex " + hex(target[i]) + " " + tile.title,
+        (target[i] === 32 ? "space" : printable([target[i]])) +
+          " hex " +
+          hex(target[i]) +
+          " " +
+          tile.title,
       );
     });
     text("steps", state.steps + " step" + (state.steps === 1 ? "" : "s"));
@@ -171,7 +206,7 @@ function play(p: Puzzle) {
         dump(d.fetched).padEnd(6) +
         " " +
         (d.fault ??
-          describe(d.code)
+          instruction(d.code)
             .replace(/\bn\b/g, String(d.n))
             .replace(/\bxx\b/g, String(d.xx)));
       if (pc === state.pc) {
@@ -192,7 +227,7 @@ function play(p: Puzzle) {
         " (inside operand) · " +
         dump(d.fetched) +
         " " +
-        (d.fault ?? describe(d.code));
+        (d.fault ?? instruction(d.code));
       listing.prepend(actual);
       listing.scrollTop = 0;
     }
@@ -228,6 +263,8 @@ function play(p: Puzzle) {
     scratch = single;
     state = step(s, bytes, state);
     if (!single) while (!state.reason) state = step(s, bytes, state);
+    if (el("status").getBoundingClientRect().top < el("run").getBoundingClientRect().bottom)
+      el("console").scrollIntoView({ block: "start" });
     const at = " at PC " + hex(state.pc);
     const mismatch = target.findIndex((v, i) => state.output[i] !== v);
     const ok = score(target, state).every((x) => x === "exact");
@@ -294,7 +331,7 @@ function play(p: Puzzle) {
     const button = document.createElement("button"),
       label = document.createElement("b");
     label.textContent = op;
-    button.append(label, describe(code));
+    button.append(label, instruction(code));
     button.addEventListener("click", () => {
       const start = program.selectionStart,
         end = program.selectionEnd;
@@ -307,6 +344,7 @@ function play(p: Puzzle) {
           end,
           "end",
         );
+        program.scrollTop = program.scrollHeight;
         edit();
         save();
       };

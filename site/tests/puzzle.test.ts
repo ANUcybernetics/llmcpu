@@ -12,9 +12,9 @@ import {
   validate,
   type Spec,
 } from "llmcpu";
-import { demo, collection, index, credits, designs } from "../puzzles/collection";
+import { demo, collection, index, guides, designs } from "../puzzles/collection";
 import witnesses from "../puzzles/witnesses.json";
-import proposals from "../puzzles/proposals.json";
+
 import { prediction } from "../src/app/inventor";
 import { search } from "../tools/search";
 const hello = "10 48 40 33 40 27 41 23 40 ff";
@@ -103,30 +103,32 @@ it("publishes a contiguous UTC schedule", () => {
     if (i) expect(Date.parse(p.date) - Date.parse(list[i - 1].date)).toBe(86400000);
   }
 });
-it("credits the CPU designer and thinking mode without changing published puzzle hashes", () => {
-  expect(credits[demo.id]).toBeUndefined();
-  for (const p of collection.slice(0, 30)) {
-    expect(credits[p.id]).toBe("Qwen3 0.6B · thinking off");
-    expect(designs[p.id - 1]).toMatchObject({ model: "Qwen3-0.6B-q4f32_1-MLC", thinking: false });
-  }
+it("preserves Staircase and its original CPU credit", () => {
+  expect(guides[demo.id]).toBeUndefined();
+  const p = collection[0];
+  expect(guides[p.id].credit).toBe("Qwen3 0.6B · thinking off");
+  expect(designs[0]).toMatchObject({ model: "Qwen3-0.6B-q4f32_1-MLC", thinking: false });
   expect(index.puzzles[0].hash).toBe(
     "8e22b76c0d5d29e87b80e3e56c350f2ec433cd795a5be68c65247e292f55d65f",
   );
 });
 it("replays every witness and manual example", () => {
   expect(witnesses.length).toBe(collection.length);
-  expect(proposals.length).toBe(collection.length);
+  expect(designs.length).toBe(collection.length);
   for (const [i, p] of collection.entries()) {
     expect(parse(witnesses[i].hex).length).toBe(p.par);
-    expect(execute(p, witnesses[i].hex).passed, p.name).toBe(true);
-    expect(execute(p, "10 21 40 ff")).toMatchObject({
-      output: [33],
-      passed: false,
-      reason: "halt",
-    });
-    const raw = JSON.parse(proposals[i].raw);
-    for (const [k, v] of Object.entries(proposals[i].options.jsonSchema.properties))
-      expect(v.enum, p.name + " " + k).toContain(raw[k]);
+    const run = execute(p, witnesses[i].hex, true);
+    expect(run.passed, p.name).toBe(true);
+    expect(Math.max(...run.trace!.map((row) => row.at + row.fetched.length)), p.name).toBe(p.par);
+    const d = guides[p.id];
+    const example = execute(p, d.example ?? "10 21 40 ff");
+    expect(example, p.name).toMatchObject({ passed: false, reason: "halt" });
+    expect(example.output.length).toBeGreaterThan(0);
+    if (p.id > 1 && p.id <= 30) {
+      expect(guides[p.id].credit).toBe("GPT-6.3 Astra · medium effort");
+      expect(d.hint).toBeTruthy();
+      expect(designs[i]).toMatchObject({ id: p.id, model: "gpt-6.3-astra", effort: "medium" });
+    }
     const bytes = parse(witnesses[i].hex);
     let s = reset(p.spec);
     while (!s.reason) {
@@ -135,6 +137,10 @@ it("replays every witness and manual example", () => {
     }
     expect(s.output).toEqual(p.challenge.output);
   }
+});
+it("lets Trapdoor execute the operand it loaded on the first visit", () => {
+  const result = execute(collection[23], witnesses[23].hex, true);
+  expect(result.trace?.map((row) => row.at)).toEqual([0, 2, 3, 1, 2, 3, 5]);
 });
 it("keeps incorrect processor predictions and rejects malformed replies", async () => {
   const p = collection[0],

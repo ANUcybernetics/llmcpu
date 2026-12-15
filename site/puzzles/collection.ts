@@ -4,17 +4,30 @@ import { manual, limits, parsePuzzle, type Spec } from "llmcpu";
 import entries from "./schedule.json";
 import proposals from "./proposals.json";
 
-// The v1 generator used the lab's WebLLM backend with enable_thinking=false.
-export const designs = proposals.map(
-  (proposal: { model: string; tool: string; thinking?: boolean; raw: string; prompt: string }) => {
-    const thinking =
-      proposal.thinking ??
-      (proposal.tool === "llmcpu design.js v1, WebLLM 0.2.89" ? false : undefined);
-    if (thinking === undefined) throw Error("Record the thinking setting for " + proposal.model);
-    const modelName = proposal.model === "Qwen3-0.6B-q4f32_1-MLC" ? "Qwen3 0.6B" : proposal.model;
-    return { ...proposal, thinking, modelName };
-  },
-);
+import staircase from "./staircase.json";
+import { z } from "zod";
+
+const authored = z
+  .strictObject({
+    id: z.int().positive(),
+    model: z.string().min(1),
+    effort: z.string().min(1),
+    hint: z.string().min(1),
+    example: z.string().min(1),
+    initial: z.record(z.string(), z.number()),
+    ops: z.record(z.string(), z.string()),
+  })
+  .array()
+  .parse(proposals);
+const designsById = new Map(authored.map((d) => [d.id, d]));
+if (designsById.size !== authored.length || authored.length !== entries.length - 1)
+  throw Error("Check design IDs against schedule");
+export const designs = entries.map(({ id }) => {
+  if (id === 1) return staircase;
+  const d = designsById.get(id);
+  if (!d) throw Error("Missing CPU design for #" + id);
+  return d;
+});
 function build(
   par: number,
   id: number,
@@ -53,38 +66,57 @@ export const demo = build(
   },
   "Test fixture",
 );
+
 export const collection = entries.map(({ id, date, name, target }, i) => {
-  const proposal = designs[i];
-  const raw = JSON.parse(proposal.raw);
-  const { initial, second } = raw;
-  const special = raw["50"].includes("jump") ? "50 xx" : "50";
+  const par = witnesses[i].hex.split(" ").length;
+  const design = designs[i];
+  if ("raw" in design) {
+    const raw = JSON.parse(design.raw);
+    return build(
+      par,
+      id,
+      date,
+      name,
+      target,
+      {
+        version: 1,
+        initial: { A: Number(raw.initial), B: Number(raw.second) },
+        ops: {
+          "10 xx": "A=xx",
+          "2n": raw["2n"],
+          "3n": raw["3n"],
+          "40": "out=A",
+          "50": raw["50"],
+          ff: "halt",
+        },
+      },
+      design.prompt.split('"')[1],
+      design.modelName + " + llmcpu",
+    );
+  }
+  const { initial, ops, model, effort } = design;
+  const nameOfModel = model === "gpt-6.3-astra" ? "GPT-6.3 Astra" : model;
   return build(
-    witnesses[i].hex.split(" ").length,
+    par,
     id,
     date,
     name,
     target,
-    {
-      version: 1,
-      initial: { A: Number(initial), B: Number(second) },
-      ops: {
-        "10 xx": "A=xx",
-        "2n": raw["2n"],
-        "3n": raw["3n"],
-        "40": "out=A",
-        [special]: raw["50"],
-        ff: "halt",
-      },
-    },
-    proposal.prompt.split('"')[1],
-    proposal.modelName + " + llmcpu",
+    { version: 1, initial, ops },
+    "Original CPU and target by Astra",
+    nameOfModel + " · " + effort + " effort",
   );
 });
-export const credits = Object.fromEntries(
-  collection.map((p, i) => [
-    p.id,
-    designs[i].modelName + " · thinking " + (designs[i].thinking ? "on" : "off"),
-  ]),
+export const guides = Object.fromEntries(
+  collection.map((p, i) => {
+    const d = designs[i];
+    return [
+      p.id,
+      "raw" in d
+        ? { credit: d.modelName + " · thinking off" }
+        : { credit: p.designer, hint: d.hint, example: d.example },
+    ];
+  }),
 );
 export const index = {
   version: 1,

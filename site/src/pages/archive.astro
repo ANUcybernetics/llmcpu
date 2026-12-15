@@ -1,6 +1,7 @@
 ---
+import { storageKey } from "../app/puzzle-key";
 import Base from "../layouts/Base.astro";
-import { collection, credits } from "../../puzzles/collection";
+import { collection, guides } from "../../puzzles/collection";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -10,14 +11,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <p>A new computer at midnight UTC. Your best scores stay in this browser.</p>
     <p><a href={base + "/demo/"}>Practise on Carbon copy</a></p>
     <ul>
-      {collection.toReversed().map((p) => <li
-        hidden
-        data-date={p.date}
-        data-key={"llmcpu:" + p.version + ":" + p.id}
-      >
+      {collection.toReversed().map((p) => <li hidden data-date={p.date} data-key={storageKey(p)}>
         <a href={base + "/" + p.id + "/"}
-          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong> <small>{credits[p.id]}</small>
-          <span></span></a
+          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong>
+          <small>{guides[p.id].credit}</small> <span></span></a
         >
       </li>)}
     </ul>

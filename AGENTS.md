@@ -3,7 +3,7 @@
 The home page is a daily code golf puzzle. Keep the browser and CLI on the
 same portable interpreter. Preserve published puzzles and their semantics.
 Use the design-cpu skill for new machines. Keep witnesses out of client code,
-public JSON and examples. Only the optional inventor comparison needs WebGPU.
+public JSON and examples. Only the optional LLM comparison needs WebGPU.
 
 ## Lab
 

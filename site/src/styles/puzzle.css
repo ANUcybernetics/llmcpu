@@ -417,12 +417,7 @@ dialog::backdrop {
 
   .brief {
     margin: 0 0 1rem;
-  }
-
-  #tiles span {
-    min-width: 2rem;
-    font-size: 1.12rem;
-    padding: 0.2rem 0.38rem;
+    gap: 0.55rem;
   }
 
   #ops button {
@@ -457,15 +452,13 @@ dialog::backdrop {
     font-size: 0.82rem;
   }
 
-  .book details:not([open]) {
+  .book details:not([open], [hidden]) {
     display: inline-block;
     margin-right: 0.55rem;
     font-size: 0.85rem;
     margin-top: 0;
   }
-}
 
-@media (width <= 760px) {
   .bench {
     display: contents;
   }
@@ -529,10 +522,6 @@ dialog::backdrop {
     margin-top: 0.25rem;
   }
 
-  .brief {
-    gap: 0.55rem;
-  }
-
   .goal {
     gap: 0.4rem;
   }
@@ -548,5 +537,25 @@ dialog::backdrop {
   #tiles span {
     min-width: 1.75rem;
     padding: 0.1rem 0.28rem;
+  }
+}
+
+@media (width <= 760px) and (height >= 580px) {
+  .editor {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-shadow: 0 4px 10px #15282b0d;
+  }
+
+  #program {
+    max-height: 6rem;
+  }
+
+  #manual,
+  #console,
+  .book button,
+  summary {
+    scroll-margin-top: 12rem;
   }
 }

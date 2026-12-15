@@ -3,7 +3,7 @@
 [Every day, a language model invents a computer. Can you program it?](https://anucybernetics.github.io/llmcpu/)
 
 Print the target and halt. Shorter programs win, with executed instructions
-as the tiebreaker. After solving you can ask the model to execute your program
+as the tiebreaker. After solving you can ask Qwen3 0.6B to execute your program
 and see where it disagrees with the interpreter.
 
 The browser and CLI share the interpreter in `site/cpu/`. See

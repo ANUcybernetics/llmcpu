@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "astro": { "compressHTML": "html" },
-  "ignorePatterns": ["src/data/recordings/", "puzzles/proposals.json", "cpu/lib/"]
+  "ignorePatterns": ["src/data/recordings/", "puzzles/staircase.json", "cpu/lib/"]
 }

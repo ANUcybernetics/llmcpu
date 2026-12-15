@@ -21,18 +21,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     </p>
     <h2>Who designed the computer?</h2>
     <p>
-      For the first 30 puzzles we ran Qwen3 0.6B in a browser. We gave it a word, a programming
-      constraint and a menu of operations. The first batch came back full of machines that added two
-      registers together. So we narrowed the choices for each machine. Sometimes we fixed an
-      instruction ourselves, like the jump in Countdown.
+      Qwen3 0.6B designed <a href={base + "/1/"}>Staircase</a> by choosing instructions and starting
+      values from a menu. For puzzles 2 to 30, GPT-6.3 Astra designed each instruction set and its
+      target together. Sometimes a byte that looks like data on one pass becomes an instruction on
+      the next.
     </p>
     <p>
-      We supply the instruction encodings, load, print and halt. Qwen fills in the other three
-      instructions and the starting register values from those choices. We pick a target and check
-      that at least one program solves it. Open “How it was made” on a puzzle to see the prompt,
-      available choices and raw response.
+      Each computer has a worked example. Puzzles 2 to 30 also have an optional hint. Once you solve
+      it, compare your byte count with a solution we tested. You might find a shorter one.
     </p>
-    <h2>Can its inventor run it?</h2>
+    <h2>Can an LLM run it?</h2>
     <p>
       A small interpreter runs your program and scores it. After you solve the puzzle you can ask a
       fresh copy of Qwen to run your best program, one instruction at a time. It gets the manual,
