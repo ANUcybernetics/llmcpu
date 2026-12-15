@@ -1,4 +1,5 @@
 ---
+import Byline from "../components/Byline.astro";
 import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
@@ -16,7 +17,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       wins.
     </p>
     <p>
-      Try <a href={base + "/demo/"}>Carbon copy</a> for practice. Enter <code>10 48 40 ff</code> and
+      Start with the <a href={base + "/tutorial/"}>interactive tutorial</a> or try
+      <a href={base + "/demo/"}>Carbon copy</a> on your own. Enter <code>10 48 40 ff</code> and
       press Step a few times. That’s the first letter. Can you get the rest?
     </p>
     <h2>Who designed the computer?</h2>
@@ -48,8 +50,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       you can play without a GPU.
     </p>
     <p>
-      Made by <a href="https://benswift.me">Ben Swift</a> at the Australian National University’s
-      School of Cybernetics.
+      <Byline />
     </p>
   </article>
 </Base>

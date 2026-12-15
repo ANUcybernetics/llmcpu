@@ -1,4 +1,4 @@
-:root {
+:root:has(#play, #tutorial) {
   --content-width: 68rem;
   --ground: light-dark(#f6f5ef, #10191b);
   --paper: light-dark(#fffefa, #1c282d);
@@ -589,4 +589,32 @@ dialog::backdrop {
     font-weight: 500;
     letter-spacing: normal;
   }
+}
+
+#welcome:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 1rem;
+  background: var(--silicon-soft);
+  border-radius: 10px;
+}
+
+#welcome div {
+  flex: 1 1 22rem;
+}
+
+#welcome a {
+  color: var(--silicon);
+  font-weight: 700;
+  padding: 0.6rem 0;
+}
+
+#skip {
+  margin-left: auto;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
 }

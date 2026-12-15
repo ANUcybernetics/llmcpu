@@ -1,3 +1,4 @@
+import { offerTutorial, dismissTutorial } from "./welcome";
 import { enableSwipes } from "./swipe";
 import { storageKey } from "./puzzle-key";
 import {
@@ -111,6 +112,7 @@ function play(p: Puzzle) {
     text("copy", "Copy result");
   };
   showBest();
+  offerTutorial(!!best);
   text(
     "edition",
     p.id ? "Puzzle #" + String(p.id).padStart(3, "0") + " · " + p.date + " UTC" : "Practice · Demo",
@@ -282,6 +284,8 @@ function play(p: Puzzle) {
     const mismatch = target.findIndex((v, i) => state.output[i] !== v);
     const ok = score(target, state).every((x) => x === "exact");
     if (ok) {
+      dismissTutorial();
+      el("welcome").hidden = true;
       const previous = best ? execute(p, best) : undefined;
       if (
         !previous ||

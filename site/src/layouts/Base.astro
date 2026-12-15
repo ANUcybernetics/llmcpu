@@ -1,4 +1,5 @@
 ---
+import Byline from "../components/Byline.astro";
 import "@fontsource-variable/instrument-sans/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "../styles/global.css";
@@ -13,6 +14,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const here = Astro.url.pathname.replace(/\/$/, "");
 const nav = [
   { href: `${base}/`, label: "Today", match: base },
+  { href: `${base}/tutorial/`, label: "Tutorial", match: `${base}/tutorial` },
   { href: `${base}/archive/`, label: "Archive", match: `${base}/archive` },
   { href: `${base}/agents/`, label: "For agents", match: `${base}/agents` },
   { href: `${base}/about/`, label: "About", match: `${base}/about` },
@@ -48,9 +50,8 @@ const nav = [
     </main>
     <footer>
       <p class="muted">
-        <a href={`${base}/lab/`}>Lab</a> · A
-        <a href="https://cybernetics.anu.edu.au">School of Cybernetics</a> experiment. Everything
-        runs in your browser. Your input stays on your machine.
+        <a href={`${base}/lab/`}>Lab</a> · <Byline /> Everything runs in your browser. Your input
+        stays on your machine.
         <a href="https://github.com/ANUcybernetics/llmcpu">Source on GitHub</a>.
       </p>
     </footer>
@@ -80,9 +81,15 @@ const nav = [
 
   nav {
     display: flex;
-    gap: var(--space-4);
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(0.55rem, 2vw, 1rem);
   }
 
+  @media (width<=480px) {
+    nav {
+      font-size: 0.875rem;
+    }
+  }
   nav a {
     text-decoration: none;
     color: var(--muted);

@@ -1,0 +1,254 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/puzzle.css";
+import { demo } from "../../puzzles/collection";
+import { hex } from "llmcpu";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<Base
+  title="Interactive tutorial · llmcpu"
+  description="Build a tiny program that prints HELLO, one instruction at a time."
+>
+  <article id="tutorial" data-demo={JSON.stringify(demo)}>
+    <div class="brief">
+      <div>
+        <p class="eyebrow">Interactive tutorial</p>
+        <h1 id="title">Print HELLO</h1>
+        <p>Tap an instruction to run it.</p>
+      </div>
+      <div class="goal">
+        <div id="tiles" aria-label="Target letters and hex codes">
+          {demo.challenge.output.map((v) => <span
+            >{String.fromCharCode(v)}<small>{hex(v)}</small></span
+          >)}
+        </div>
+      </div>
+    </div>
+    <div class="lesson">
+      <section class="panel">
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="lesson-title"></h2>
+          <p id="task"></p>
+        </div>
+        <div id="choices"></div>
+        <details id="tip">
+          <summary>Show a hint</summary>
+          <p id="explain"></p>
+        </details>
+        <div hidden id="finish">
+          <a href={base + "/"}>Play today’s puzzle →</a
+          ><a href={base + "/demo/"}>Try HELLO on your own</a>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Your program <small id="count"></small></h2>
+        <pre id="code"></pre>
+        <div class="terminal">
+          <div class="registers"><span id="registers"></span><span id="steps"></span></div>
+          <h3>Output</h3>
+          <pre id="output"></pre>
+          <div id="hex"></div>
+        </div>
+        <div class="controls">
+          <button id="undo">Undo</button><button id="restart">Start over</button>
+        </div>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to run the tutorial.</noscript>
+  </article>
+</Base>
+<script>
+  import { parsePuzzle, hex, dump, printable } from "llmcpu";
+  import { actions, lesson } from "../app/lesson";
+  import { dismissTutorial } from "../app/welcome";
+  const node = (id: string) => document.getElementById(id)!;
+  const demo = parsePuzzle(JSON.parse(node("tutorial").dataset.demo!));
+  const undo = node("undo") as HTMLButtonElement;
+  const restart = node("restart") as HTMLButtonElement;
+  const history: string[] = [];
+  function draw(focus = false) {
+    const view = lesson(demo, history);
+    const { state, done } = view;
+    const a = state.registers.A;
+    const program = history.join(" ");
+    const size = program ? program.split(" ").length : 0;
+    node("lesson-title").textContent = view.title;
+    node("task").textContent = view.task;
+    node("count").textContent = size + (size === 1 ? " byte" : " bytes");
+    node("code").textContent = program || "Your bytes will appear here";
+    node("output").textContent = view.output || "—";
+    node("hex").textContent = dump(state.output);
+    node("steps").textContent =
+      state.reason === "halt" ? "Halted" : state.steps + (state.steps === 1 ? " step" : " steps");
+    node("registers").textContent =
+      "A  " + hex(a) + (a >= 32 && a <= 126 ? "  “" + printable([a]) + "”" : "");
+    node("finish").hidden = !done;
+    if (done) dismissTutorial();
+    const tip = node("tip") as HTMLDetailsElement;
+    tip.open = false;
+    tip.hidden = !view.hint;
+    node("explain").textContent = view.hint;
+    undo.disabled = restart.disabled = !history.length;
+    node("tiles")
+      .querySelectorAll("span")
+      .forEach((tile, i) => {
+        tile.className =
+          state.output[i] === undefined
+            ? ""
+            : state.output[i] === demo.challenge.output[i]
+              ? "exact"
+              : "wrong";
+      });
+    const choices = node("choices");
+    choices.replaceChildren();
+    for (const op of view.choices) {
+      const button = document.createElement("button");
+      const code = document.createElement("code");
+      code.textContent = op;
+      button.append(code, actions.find(([key]) => op === key)![1]);
+      button.addEventListener("click", () => {
+        history.push(op);
+        draw(true);
+      });
+      choices.append(button);
+    }
+    if (focus) {
+      const next =
+        choices.querySelector("button") ?? (done ? node("finish").querySelector("a")! : undo);
+      next.focus({ preventScroll: true });
+    }
+  }
+  undo.addEventListener("click", () => {
+    history.pop();
+    draw(true);
+  });
+  restart.addEventListener("click", () => {
+    history.length = 0;
+    draw(true);
+  });
+  draw();
+</script>
+<style>
+  #tutorial {
+    max-width: 54rem;
+    margin: auto;
+  }
+  .brief {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  #title {
+    font-size: clamp(2rem, 5vw, 3.3rem);
+  }
+  .lesson {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  #code {
+    min-height: 3.5rem;
+    color: var(--model);
+    font-size: 1rem;
+  }
+  #choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  #choices:has(> :global(button:nth-child(3):last-child)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #choices:empty {
+    display: none;
+  }
+  #choices :global(button) {
+    display: grid;
+    text-align: left;
+    gap: 0.15rem;
+    padding: 0.5rem 0.6rem;
+  }
+  #choices :global(code) {
+    color: var(--model);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  #finish:not([hidden]) {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  #finish a:first-child {
+    background: #006452;
+    color: white;
+    padding: 0.7rem 1rem;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 650;
+    text-align: center;
+  }
+  .controls {
+    margin-bottom: 0;
+  }
+  @media (width<=760px) {
+    .lesson {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+    .lesson section:last-child {
+      grid-row: 1;
+    }
+    #code {
+      min-height: 1.7rem;
+      font-size: 0.9rem;
+    }
+    .brief {
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+    h2 {
+      margin-bottom: 0.4rem;
+      font-size: 1.1rem;
+    }
+    .panel {
+      padding: 0.8rem;
+    }
+    .controls {
+      margin-top: 0.45rem;
+    }
+    .terminal {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.2rem 0.6rem;
+      align-items: center;
+    }
+    .registers {
+      grid-column: 1/-1;
+      padding-bottom: 0.3rem;
+    }
+    .terminal h3 {
+      margin: 0;
+    }
+    #hex {
+      display: none;
+    }
+    #choices {
+      margin-top: 0.6rem;
+    }
+    #choices :global(button) {
+      display: grid;
+      align-items: center;
+      justify-items: start;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.5rem;
+    }
+    #choices :global(code) {
+      font-size: 0.95rem;
+    }
+  }
+</style>
