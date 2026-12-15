@@ -1,6 +1,6 @@
 ---
 name: design-cpu
-description: Design and playtest new llmcpu daily programming puzzles. Use for the puzzle collection, not the lab’s free readings.
+description: Design and playtest new puzzles for the llmcpu daily collection.
 ---
 
 Work from `site/` with `mise exec --`. Keep published puzzles immutable.
@@ -11,7 +11,7 @@ Work from `site/` with `mise exec --`. Keep published puzzles immutable.
    arithmetic busywork. See `cpu/index.ts` for the ISA.
 2. Add the next UTC date and ID in `puzzles/schedule.json`. Put the CPU,
    actual model ID and reasoning effort, a tiny non-solving example and an
-   optional-to-read hint in `proposals.json`. The hint should point at a
+   optional hint in `proposals.json`. The hint should point at a
    relationship the player can discover. Keep the solution and explanation
    in `witnesses.json` only, in schedule order.
 3. Try `mise exec -- pnpm exec tsx tools/solve.ts ID`. The search skips jumps,

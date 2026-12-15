@@ -2,10 +2,8 @@
 
 Every day, a language model invents a computer. Can you program it?
 
-This is the build brief for the daily puzzle. The [README](README.md) covers
-the existing browser experiment, which stays available at `/lab/`. The routes,
-formats and commands below describe the proposed product. Start with
-[the first playable puzzle](#the-first-playable-puzzle).
+The build brief describes the proposed daily puzzle. The browser experiment
+stays at `/lab/` and is documented in the [README](README.md).
 
 ## The game
 
@@ -35,7 +33,7 @@ Build this hand-written test fixture first. Label it as a demo and keep it
 out of the numbered collection. It exercises a machine-specific trick, the
 scoring rules and both execution paths without waiting for a model.
 
-**Carbon copy** --- print `HELLO` and halt. The accumulator A and PC start at
+In **Carbon copy**, print `HELLO` and halt. The accumulator A and PC start at
 zero. All values are bytes. The program is read-only.
 
 | Hex | Bytes | Effect |
@@ -59,7 +57,7 @@ That's 10 bytes and 9 instructions including halt. After loading H, subtract
 `HELO` and halts. Omitting `ff` prints the right text and faults on the
 next fetch. Use these cases across the browser, package and CLI tests.
 
-## What the player sees
+## Puzzle interface
 
 The main navigation is Today, Archive, For agents and About. Link to the
 lab from About only. Keep the existing typefaces and make the
@@ -124,9 +122,9 @@ halt with no excess output, red otherwise. Thus a short, cleanly halted
 program can have a black square followed by green. Explain the row in accessible
 text. A win requires all green.
 
-Copy a spoiler-free plain text result. For example, for the demo's short
-output, then missing halt, then success, the rows would be as follows.
-Use the actual absolute puzzle URL in place of the placeholder.
+Copy a spoiler-free plain text result. This demo result shows short output,
+then a missing halt, then success. When copying, fill in the absolute puzzle
+URL.
 
 ```text
 llmcpu #047 3/6
@@ -150,11 +148,11 @@ within a small vocabulary. Document what the host supplies and what the
 designer chose. Preserve the model's original proposal separately so readers
 can check the attribution.
 
-### First interpreter
+### Interpreter limits for v1
 
-The following are starting limits for v1. Check them against real designs
-before freezing the format. The daily machines have their own semantics.
-Leave the lab's RV32I memory map, op grammar and recording format alone.
+Check these limits against real designs before freezing the format. Daily
+machines have their own semantics. Preserve the lab's RV32I memory map, op
+grammar and recording format.
 
 - Use 1 to 256 bytes of immutable program memory, a byte-addressed PC starting
   at 0, up to eight named 8-bit registers with declared initial values and an
@@ -207,9 +205,9 @@ can play every published puzzle without downloading a model.
    prompt and response as data. Publish only redistributable inputs.
 3. Choose a short target that rewards the particular machine. Find a witness
    program manually or by bounded search. Replay it through the same engine
-   in CI. A witness proves solvability. Shorter solutions may exist. Keep witnesses out
-   of puzzle JSON, page bundles, examples and default agent context. They're
-   discoverable in a public repo.
+   in CI. A witness proves solvability. Shorter solutions may exist. Keep
+   witnesses out of puzzle JSON, page bundles, examples and default agent
+   context. The repo is public, so anyone can find them there.
 4. Have someone solve from the rendered manual alone. Reject tedious literal
    encodings, accidental spoilers, confusing manuals and near-duplicates.
    Prefer a second solution that exploits a property of the machine. Record
@@ -254,7 +252,7 @@ Accept that for launch. Avoid claims about unseen benchmark data. Keep
 published puzzles immutable and test against archived examples. Withdraw
 a broken puzzle with an explanation and link to a replacement under a new ID.
 
-## Bring your own solver
+## Solver API and CLI
 
 The static JSON is the public API. Someone writing a solver in Rust should
 be able to use the format without installing Node. Publish a schema, precise
@@ -305,8 +303,8 @@ on success and a permalink. Omit attempt counts the CLI can't know. Never
 post anywhere. Agent comparisons are self-reported.
 
 The site holds no provider credentials. People can use their own coding agent
-or local solver. A useful acceptance test is to give an agent only the For
-agents page and ask it to solve an archived puzzle, using the CLI for feedback.
+or local solver. For an acceptance test, give an agent only the For agents page
+and ask it to solve an archived puzzle using the CLI for feedback.
 
 ## Can its inventor run it?
 

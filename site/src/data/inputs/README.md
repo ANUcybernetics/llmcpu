@@ -1,7 +1,6 @@
 # Inputs
 
-The gallery of things that are not RISC-V programs. `src/lib/inputs.ts`
-lists them.
+`site/src/lib/inputs.ts` lists these inputs alongside the RISC-V programs.
 
 - `dickinson.txt`: Emily Dickinson, "Because I could not stop for Death"
   (1890), public domain.
