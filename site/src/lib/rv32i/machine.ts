@@ -101,7 +101,7 @@ export function load(m: MachineState, addr: number, size: 1 | 2 | 4): number {
     throw new MachineFault(`load of ${size} byte(s) at 0x${addr.toString(16)} is outside memory`);
   const base = bytes === m.display ? addr - DISPLAY_ADDR : addr;
   let value = 0;
-  for (let i = size - 1; i >= 0; i--) value = (value << 8) | bytes[base + i]!;
+  for (let i = size - 1; i >= 0; i--) value = (value << 8) | bytes[base + i];
   return value >>> 0;
 }
 
@@ -143,7 +143,7 @@ export function store(
 export function setReg(m: MachineState, delta: Delta, reg: number, value: number): void {
   if (reg < 0 || reg > 31) throw new MachineFault(`no register x${reg}`);
   if (reg === 0) return;
-  const before = m.regs[reg]!;
+  const before = m.regs[reg];
   const after = value >>> 0;
   m.regs[reg] = after;
   delta.regWrites.push({ reg, before, after });

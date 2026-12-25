@@ -3,6 +3,7 @@
 // runs out of rounds). Every step records everything it saw and did so the UI
 // can show it and the lockstep comparator can judge it.
 
+import { errorMessage } from "../error-message";
 import { type Delta, emptyDelta, hex, type MachineState, undo } from "../rv32i";
 import type { Backend, ChatMessage } from "./backend";
 import {
@@ -145,7 +146,7 @@ export class LlmCpu implements Cpu {
     try {
       design = LanguageSchema.parse(JSON.parse(reply.text));
     } catch (error) {
-      parseError = (error as Error).message;
+      parseError = errorMessage(error);
     }
     this.language = design;
     this.design = {
@@ -344,7 +345,7 @@ export function parseStep(text: string): Parsed {
   try {
     json = JSON.parse(text);
   } catch (error) {
-    return { ok: false, error: `not JSON (${(error as Error).message})` };
+    return { ok: false, error: `not JSON (${errorMessage(error)})` };
   }
   const result = StepOutputSchema.safeParse(json);
   if (!result.success)

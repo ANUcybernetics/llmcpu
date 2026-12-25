@@ -31,9 +31,11 @@ import type { Bands } from "./bands";
 
 export type NumberFormat = "hex" | "dec";
 
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- the caller names the kind of element
 const el = <T extends HTMLElement>(id: string): T => {
   const node = document.getElementById(id);
   if (!node) throw new Error(`missing #${id}`);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- as above
   return node as T;
 };
 
@@ -134,7 +136,7 @@ export function renderMemory(m: MachineState, imageEnd: number, bands: Bands): v
     let text = "";
     for (let i = 0; i < MEM_ROW; i++) {
       const a = base + i;
-      const v = m.mem[a]!;
+      const v = m.mem[a];
       const cell = document.createElement("span");
       cell.className = "byte";
       cell.dataset.addr = String(a);
@@ -155,7 +157,7 @@ export function renderTextView(m: MachineState, imageEnd: number): void {
   pre.replaceChildren();
   const frag = document.createDocumentFragment();
   for (let a = 0; a < Math.min(imageEnd, RAM_SIZE); a++) {
-    const b = m.mem[a]!;
+    const b = m.mem[a];
     const span = document.createElement("span");
     span.dataset.addr = String(a);
     span.textContent =
@@ -220,7 +222,7 @@ export function renderRegisters(
   const grid = el(id);
   grid.replaceChildren();
   for (let i = 0; i < 32; i++) {
-    const v = m.regs[i]!;
+    const v = m.regs[i];
     const cell = document.createElement("div");
     cell.className = "reg";
     cell.classList.toggle("changed", changed.has(i));
@@ -258,7 +260,7 @@ export function renderDisplay(id: string, m: MachineState, changed: Set<number>)
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   for (let i = 0; i < DISPLAY_SIZE; i++) {
-    ctx.fillStyle = PALETTE[m.display[i]! & 0xf]!;
+    ctx.fillStyle = PALETTE[m.display[i] & 0xf]!;
     ctx.fillRect(i % DISPLAY_W, Math.floor(i / DISPLAY_W), 1, 1);
   }
   const lit = m.display.reduce((n, b) => n + ((b & 0xf) === 0 ? 0 : 1), 0);
@@ -301,7 +303,7 @@ export function siliconReading(
 
 const byteText = (m: MachineState, from: number, to: number): string =>
   Array.from({ length: to - from }, (_, i) => {
-    const b = m.mem[from + i]!;
+    const b = m.mem[from + i];
     return b === 0x0a ? "↵" : b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : "·";
   }).join("");
 
@@ -321,7 +323,7 @@ export function appendTraceRow(
 
   const range = consumedRange(step);
   const took = range
-    ? `${Array.from({ length: Math.min(range.to - range.from, 12) }, (_, i) => byte(m.mem[range.from + i]!)).join(" ")}${range.to - range.from > 12 ? " …" : ""}`
+    ? `${Array.from({ length: Math.min(range.to - range.from, 12) }, (_, i) => byte(m.mem[range.from + i])).join(" ")}${range.to - range.from > 12 ? " …" : ""}`
     : byte(word & 0xff) +
       " " +
       byte((word >>> 8) & 0xff) +

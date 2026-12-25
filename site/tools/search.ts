@@ -25,7 +25,7 @@ export function search(p: Puzzle, budget = 50000) {
       const key = [s.output.length, ...Object.values(s.registers)].join();
       if (seen.has(key)) continue;
       seen.add(key);
-      if (--budget < 0) return;
+      if (--budget < 0) return undefined;
       for (const op of candidates) {
         if (pc + op.length > 256) continue;
         program.set(op, pc);
@@ -44,4 +44,5 @@ export function search(p: Puzzle, budget = 50000) {
     }
     paths.length = 0;
   }
+  return undefined;
 }

@@ -8,7 +8,7 @@ const metas = import.meta.glob("../../../../programs/*/program.json", {
   eager: true,
   import: "default",
 });
-const sources = import.meta.glob("../../../../programs/*/main.c", {
+const sources = import.meta.glob<string>("../../../../programs/*/main.c", {
   eager: true,
   query: "?raw",
   import: "default",
@@ -17,7 +17,7 @@ const lineTables = import.meta.glob("../../../../programs/*/lines.json", {
   eager: true,
   import: "default",
 });
-const elfUrls = import.meta.glob("../../../../programs/*/main.elf", {
+const elfUrls = import.meta.glob<string>("../../../../programs/*/main.elf", {
   eager: true,
   query: "?url",
   import: "default",
@@ -39,9 +39,9 @@ export const PROGRAMS: Program[] = Object.entries(metas)
     return {
       slug,
       ...ProgramSchema.parse(meta),
-      source: sources[`${dir}/main.c`] as string,
+      source: sources[`${dir}/main.c`],
       lines: LinesSchema.parse(lineTables[`${dir}/lines.json`]),
-      elfUrl: elfUrls[`${dir}/main.elf`] as string,
+      elfUrl: elfUrls[`${dir}/main.elf`],
     };
   })
   .toSorted((a, b) => a.order - b.order);

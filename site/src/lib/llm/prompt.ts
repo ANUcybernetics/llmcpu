@@ -141,7 +141,7 @@ const regName = (i: number): string => ABI_NAMES[i] ?? `x${i}`;
 function registers(m: MachineState, all: boolean): string {
   const rows = Array.from({ length: 32 }, (_, i) => i)
     .filter((i) => all || m.regs[i] !== 0)
-    .map((i) => `${regName(i)}=${hex(m.regs[i]!)}`);
+    .map((i) => `${regName(i)}=${hex(m.regs[i])}`);
   return rows.length > 0 ? rows.join(" ") : "(all registers are 0)";
 }
 
@@ -156,7 +156,7 @@ export const asText = (m: MachineState, addr: number, n: number): string =>
   Array.from({ length: n }, (_, i) => {
     const a = addr + i;
     if (a >= RAM_SIZE) return "";
-    const b = m.mem[a]!;
+    const b = m.mem[a];
     return b === 0x0a ? "\\n" : b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : "·";
   }).join("");
 
@@ -222,7 +222,7 @@ export function stateEcho(
   if (knobs.echo !== "minimal") lines.push(`registers: ${registers(m, knobs.echo === "full")}`);
   if (knobs.echo === "full") {
     lines.push(`next 16 bytes after that: ${bytesAt(m, pc + 16, 16)}`);
-    const sp = m.regs[2]!;
+    const sp = m.regs[2];
     if (sp < RAM_SIZE) lines.push(`16 bytes at sp (${hex(sp)}): ${bytesAt(m, sp, 16)}`);
     lines.push(`console output so far: ${JSON.stringify(m.output)}`);
   }

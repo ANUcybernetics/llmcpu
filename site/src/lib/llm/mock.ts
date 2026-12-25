@@ -30,10 +30,10 @@ export function oracleOps(machine: MachineState, options: MockOptions, index: nu
   let instr;
   try {
     instr = decode(
-      shadow.mem[shadow.pc]! |
-        (shadow.mem[shadow.pc + 1]! << 8) |
-        (shadow.mem[shadow.pc + 2]! << 16) |
-        (shadow.mem[shadow.pc + 3]! << 24),
+      shadow.mem[shadow.pc] |
+        (shadow.mem[shadow.pc + 1] << 8) |
+        (shadow.mem[shadow.pc + 2] << 16) |
+        (shadow.mem[shadow.pc + 3] << 24),
     );
   } catch (error) {
     if (!(error instanceof DecodeError)) throw error;
@@ -57,6 +57,7 @@ export function oracleOps(machine: MachineState, options: MockOptions, index: nu
     ...delta.memWrites.map((w): Op => ({
       op: "store",
       addr: w.addr,
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a write is a byte, a half or a word
       size: w.after.length as 1 | 2 | 4,
       value: w.after.reduce((acc, b, i) => acc | (b << (8 * i)), 0) >>> 0,
     })),
@@ -112,14 +113,14 @@ export function mockBackend(getMachine: () => MachineState, options: MockOptions
       if (!continuing) index++;
       if (options.twoRoundLoads && !continuing && pendingLoad === null) {
         const word =
-          machine.mem[machine.pc]! |
-          (machine.mem[machine.pc + 1]! << 8) |
-          (machine.mem[machine.pc + 2]! << 16) |
-          (machine.mem[machine.pc + 3]! << 24);
+          machine.mem[machine.pc] |
+          (machine.mem[machine.pc + 1] << 8) |
+          (machine.mem[machine.pc + 2] << 16) |
+          (machine.mem[machine.pc + 3] << 24);
         if ((word & 0x7f) === 0x03) {
           const rs1 = (word >>> 15) & 0x1f;
           const imm = (word << 0) >> 20;
-          pendingLoad = (machine.regs[rs1]! + imm) >>> 0;
+          pendingLoad = (machine.regs[rs1] + imm) >>> 0;
           return Promise.resolve({
             text: JSON.stringify({
               comment: `load from ${ABI_NAMES[rs1]} + ${imm}`,

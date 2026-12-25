@@ -5,9 +5,11 @@
     "suspicious": "error",
     "perf": "error"
   },
-  "plugins": ["typescript", "import", "unicorn"],
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
   "jsPlugins": ["@e18e/eslint-plugin"],
+  "options": { "typeAware": true },
   "rules": {
+    "oxc/no-map-spread": "off",
     "eqeqeq": "error",
     // the model runner is sequential by nature: each round depends on the last
     "no-await-in-loop": "off",

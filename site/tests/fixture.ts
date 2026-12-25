@@ -38,8 +38,8 @@ c 0x00a5a023 sw	a0, 0(a1)
   .map((line) => {
     const [addr, word, ...rest] = line.split(" ");
     return {
-      addr: Number.parseInt(addr!, 16),
-      word: Number.parseInt(word!, 16),
+      addr: Number.parseInt(addr, 16),
+      word: Number.parseInt(word, 16),
       text: rest.join(" "),
     };
   });

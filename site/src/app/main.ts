@@ -1,6 +1,7 @@
 // Wires the machine page together: the image in memory, the model, the
 // optional silicon track, the controls, and the panes.
 
+import { errorMessage } from "../lib/error-message";
 import { INPUTS, type InputEntry, inputBySlug } from "../lib/inputs";
 import {
   type Backend,
@@ -65,6 +66,7 @@ import {
   setStatus,
 } from "./render";
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-parameters -- the caller names an element it knows the page has
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 interface Session {
@@ -289,7 +291,7 @@ function renderState(marks: Highlights): void {
 
 function updateButtons(): void {
   const ready = session.cpu !== null && !busy;
-  const ended = session.model.halted !== null || session.cpu?.remaining() === 0;
+  const ended = hasEnded(session);
   $<HTMLButtonElement>("step").disabled = !ready || ended || running;
   $<HTMLButtonElement>("run").disabled = !ready || ended;
   $<HTMLButtonElement>("run").textContent = running ? "Pause" : "Run";
@@ -317,9 +319,12 @@ const marksFor = (step: LlmStep): Highlights => ({
       : null,
 });
 
+/** Whether the program has halted, or its recording has run out. */
+const hasEnded = (s: Session): boolean => s.model.halted !== null || s.cpu?.remaining() === 0;
+
 async function stepOnce(): Promise<void> {
   const s = session;
-  if (!s.cpu || busy || s.model.halted !== null || s.cpu.remaining() === 0) return;
+  if (!s.cpu || busy || hasEnded(s)) return;
   const recorded = s.recording !== null;
   busy = true;
   updateButtons();
@@ -380,7 +385,7 @@ async function stepOnce(): Promise<void> {
     }
   } catch (error) {
     running = false;
-    setStatus(`the model backend failed: ${(error as Error).message}`);
+    setStatus(`the model backend failed: ${errorMessage(error)}`);
     console.error(error);
   } finally {
     busy = false;
@@ -394,7 +399,7 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 async function runLoop(): Promise<void> {
   running = true;
   updateButtons();
-  while (running && session.model.halted === null && session.cpu?.remaining() !== 0) {
+  while (running && !hasEnded(session)) {
     await stepOnce();
     // a recording replays instantly, so give it a beat per instruction unless asked for more
     const pause = session.recording && pauseMs() === 0 ? 400 : pauseMs();
@@ -506,7 +511,7 @@ async function loadModel(id: string): Promise<void> {
     renderAll();
     setStatus("model ready. Step through the bytes, or press run.");
   } catch (error) {
-    note.textContent = `Could not load the model: ${(error as Error).message}`;
+    note.textContent = `Could not load the model: ${errorMessage(error)}`;
     console.error(error);
   } finally {
     progress.hidden = true;
@@ -515,11 +520,14 @@ async function loadModel(id: string): Promise<void> {
   }
 }
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-parameters -- each <option> is one of its knob's settings
+const setting = <T extends string>(id: string): T => $<HTMLSelectElement>(id).value as T;
+
 function readKnobs(): Knobs {
   return {
-    reading: $<HTMLSelectElement>("knob-reading").value as Knobs["reading"],
-    echo: $<HTMLSelectElement>("knob-echo").value as Knobs["echo"],
-    thinking: $<HTMLSelectElement>("knob-thinking").value as Knobs["thinking"],
+    reading: setting("knob-reading"),
+    echo: setting("knob-echo"),
+    thinking: setting("knob-thinking"),
     window: Number($<HTMLSelectElement>("knob-window").value),
   };
 }
@@ -531,7 +539,8 @@ function wireHoverLinking(root: HTMLElement): void {
     linked = null;
   };
   root.addEventListener("pointerover", (event) => {
-    const target = (event.target as HTMLElement).closest<HTMLElement>("[data-line]");
+    const target =
+      event.target instanceof Element ? event.target.closest<HTMLElement>("[data-line]") : null;
     clear();
     if (!target) return;
     linked = root.querySelectorAll<HTMLElement>(`[data-line="${target.dataset.line}"]`);
@@ -556,14 +565,15 @@ function wireFeed(): void {
           : imageFromText(text.value, "pasted text"),
       );
     } catch (error) {
-      setStatus(`could not read that: ${(error as Error).message}`);
+      setStatus(`could not read that: ${errorMessage(error)}`);
     }
   });
   $("feed-random").addEventListener("click", () => {
     loadCustom(imageFromRandom(Number($<HTMLSelectElement>("feed-random-size").value)));
   });
-  $<HTMLInputElement>("feed-file").addEventListener("change", (event) => {
-    const file = (event.target as HTMLInputElement).files?.[0];
+  const upload = $<HTMLInputElement>("feed-file");
+  upload.addEventListener("change", () => {
+    const file = upload.files?.[0];
     if (file) void loadFile(file);
   });
   const zone = $("feed");
@@ -670,8 +680,9 @@ export async function main(): Promise<void> {
   await populateSelects();
   wireHoverLinking($("machine"));
   wireFeed();
-  $("program").addEventListener("change", (event) => {
-    const entry = inputBySlug((event.target as HTMLSelectElement).value);
+  const program = $<HTMLSelectElement>("program");
+  program.addEventListener("change", () => {
+    const entry = inputBySlug(program.value);
     if (entry) void loadInput(entry);
   });
   $("compare").addEventListener("change", () => renderState(NO_MARKS));
@@ -690,12 +701,10 @@ export async function main(): Promise<void> {
   });
   $("back").addEventListener("click", stepBack);
   $("reset").addEventListener("click", reset);
-  $("format").addEventListener("click", (event) => {
+  const formatButton = $("format");
+  formatButton.addEventListener("click", () => {
     format = format === "hex" ? "dec" : "hex";
-    (event.currentTarget as HTMLButtonElement).setAttribute(
-      "aria-pressed",
-      String(format === "dec"),
-    );
+    formatButton.setAttribute("aria-pressed", String(format === "dec"));
     renderState(NO_MARKS);
   });
   for (const id of KNOB_IDS) {
@@ -704,7 +713,7 @@ export async function main(): Promise<void> {
       if (session.cpu && !session.recording) session.cpu.knobs = knobs;
     });
   }
-  const first = INPUTS[0]!;
+  const first = INPUTS[0];
   $<HTMLSelectElement>("program").value = first.slug;
   await loadInput(first);
 }

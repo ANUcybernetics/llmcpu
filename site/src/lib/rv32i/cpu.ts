@@ -23,8 +23,8 @@ export function execute(m: MachineState, instr: Instruction): Delta {
   const pc = m.pc;
   const next = u32(pc + 4);
   const { rd, rs1, rs2, imm } = instr;
-  const a = m.regs[rs1]!;
-  const b = m.regs[rs2]!;
+  const a = m.regs[rs1];
+  const b = m.regs[rs2];
   const shamt = imm & 0x1f;
   let target = next;
 

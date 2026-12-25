@@ -193,13 +193,13 @@ export function step(s: Spec, bytes: Uint8Array, state: State): State {
   const read = (v: string) =>
     v === "PC" ? pc : v === "n" ? n : v === "xx" ? xx : (r[v] ?? Number(v));
   const registers = { ...r };
-  let next = pc + width,
-    output = state.output;
+  const output = [...state.output];
+  let next = pc + width;
   for (const e of code.split(" ")) {
     if (e === "halt") next = pc;
     else if (e === "jump") {
       if (r.B !== 0) next = xx;
-    } else if (e === "repeat") output = [...output, ...Array<number>(n + 1).fill(r.A)];
+    } else if (e === "repeat") output.push(...Array<number>(n + 1).fill(r.A));
     else {
       const [dest, expr] = e.split("=");
       const [a, op, b] = expr.split(operator);
@@ -211,7 +211,7 @@ export function step(s: Spec, bytes: Uint8Array, state: State): State {
             : op === "^"
               ? read(a) ^ read(b)
               : read(a)) & 255;
-      if (dest === "out") output = [...output, value];
+      if (dest === "out") output.push(value);
       else registers[dest] = value;
     }
   }

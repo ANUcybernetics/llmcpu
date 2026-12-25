@@ -36,7 +36,7 @@ export function setupComparison(p: Puzzle, best: () => string) {
     node("inventor").hidden = true;
     return;
   }
-  const start = node("compare") as HTMLButtonElement,
+  const start = document.querySelector<HTMLButtonElement>("#compare")!,
     stop = node("stop"),
     progress = node("progress"),
     log = node("comparison");

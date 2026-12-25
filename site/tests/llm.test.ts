@@ -36,9 +36,9 @@ const scripted = (replies: object[]): Backend => {
     id: "scripted",
     complete: (_messages, options) => {
       if (!options.jsonSchema) return Promise.resolve({ text: "Thinking." });
-      const schema = options.jsonSchema as { properties: object };
-      if ("name" in schema.properties) {
-        const first = replies[0] as object;
+      const { properties = {} }: { properties?: object } = options.jsonSchema;
+      if ("name" in properties) {
+        const first = replies[0];
         if ("name" in first) i = 1;
         return Promise.resolve({ text: JSON.stringify("name" in first ? first : STOCK_DESIGN) });
       }
@@ -169,7 +169,7 @@ describe("runner + lockstep", () => {
       lock.advance(await cpu.stepInstruction(), llm);
     expect(lock.firstDivergence).not.toBeNull();
     const first = lock.comparisons.find((c) => c.divergences.length > 0)!;
-    expect(first.divergences[0]!.text).toMatch(DIVERGENCE_TEXT);
+    expect(first.divergences[0].text).toMatch(DIVERGENCE_TEXT);
   });
 
   it("keeps going on bytes that are not a program while silicon faults", async () => {
@@ -196,7 +196,7 @@ describe("runner + lockstep", () => {
     );
     const step = await cpu.stepInstruction();
     expect(step.reasoning).toContain("decode");
-    expect(step.rounds[0]!.parsed).toBeNull();
+    expect(step.rounds[0].parsed).toBeNull();
     expect(step.rounds).toHaveLength(2);
   });
 });
@@ -255,8 +255,8 @@ describe("runner guards", () => {
     const step = await cpu.stepInstruction();
     expect(calls).toBe(2);
     expect(step.committed).toBe(true);
-    expect(step.rounds[0]!.results[0]!.error).toBe(true);
-    expect(step.rounds[0]!.results[0]!.result).toContain("must move pc");
+    expect(step.rounds[0].results[0].error).toBe(true);
+    expect(step.rounds[0].results[0].result).toContain("must move pc");
     expect(llm.pc).toBe(0);
     // in the free reading a jump-to-self is never accepted: the step ends uncommitted
     calls = 0;
@@ -264,7 +264,7 @@ describe("runner guards", () => {
     // one call designs the language, then every round is refused
     expect(calls).toBe(7);
     expect(stuck.committed).toBe(false);
-    expect(stuck.rounds.every((r) => r.results[0]!.result.includes("0x00000001 or later"))).toBe(
+    expect(stuck.rounds.every((r) => r.results[0].result.includes("0x00000001 or later"))).toBe(
       true,
     );
   });
@@ -333,7 +333,7 @@ describe("free reading guards", () => {
     // one call designs the language (and fails to, which is allowed), one is challenged, one accepted
     expect(calls).toBe(3);
     expect(step.committed).toBe(true);
-    expect(step.rounds[0]!.results[0]!.result).toContain("has not done anything yet");
+    expect(step.rounds[0].results[0].result).toContain("has not done anything yet");
     expect(llm.pc).toBe(8);
     // an instruction with an effect passes first time
     const eager = {
@@ -430,7 +430,7 @@ describe("pixel op", () => {
     expect(effectsSummary(first)).toContain("drew 1 pixel");
     expect(runMetrics(cpu.steps, m)).toMatchObject({ plotted: 1, touched: 0 });
     const second = await cpu.stepInstruction();
-    expect(second.rounds[0]!.results[0]!.result).toMatch(OFF_DISPLAY);
+    expect(second.rounds[0].results[0].result).toMatch(OFF_DISPLAY);
     expect(second.committed).toBe(true);
   });
 });
@@ -450,9 +450,8 @@ describe("language design", () => {
       id: "designer",
       complete: (messages, options) => {
         seen.push(messages.at(-1)!.content);
-        const schema = options.jsonSchema as { properties: object } | undefined;
-        if (schema && "name" in schema.properties)
-          return Promise.resolve({ text: JSON.stringify(design) });
+        const { properties = {} }: { properties?: object } = options.jsonSchema ?? {};
+        if ("name" in properties) return Promise.resolve({ text: JSON.stringify(design) });
         return Promise.resolve({
           text: JSON.stringify({
             comment: "print a word",
@@ -533,7 +532,7 @@ describe("language design", () => {
     // saying the same thing again is not a revision
     const again = await cpu.stepInstruction();
     expect(again.revisions).toEqual([]);
-    expect(again.rounds[0]!.results[0]!.result).toContain("nothing was revised");
+    expect(again.rounds[0].results[0].result).toContain("nothing was revised");
     expect(cpu.language?.instruction).toBe("two bytes");
     expect(effectsSummary(step)).toContain("revised its language (instruction)");
     expect(runMetrics(cpu.steps, m).revisions).toBe(1);

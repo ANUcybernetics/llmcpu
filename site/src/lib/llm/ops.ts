@@ -68,7 +68,7 @@ const X_REG = /^x(\d{1,2})$/;
 
 const Reg = z.union([z.number().int().min(0).max(31), z.string()]).transform((v, ctx) => {
   if (typeof v === "number") return v;
-  const abi = ABI_NAMES.indexOf(v as (typeof ABI_NAMES)[number]);
+  const abi = (ABI_NAMES as readonly string[]).indexOf(v);
   if (abi >= 0) return abi;
   const x = X_REG.exec(v);
   if (x) {
@@ -220,6 +220,8 @@ export function alu(fn: AluOp, a: number, b: number): number {
       return u32(a) === u32(b) ? 1 : 0;
     case "ne":
       return u32(a) === u32(b) ? 0 : 1;
+    default:
+      return fn satisfies never;
   }
 }
 
@@ -262,7 +264,7 @@ export function applyOp(ctx: OpContext, op: Op): OpResult {
       }
       case "get_reg": {
         const reg = need(op.reg, "reg", op.op);
-        return done(`${regName(reg)} = ${fmt(machine.regs[reg]!)}`, true);
+        return done(`${regName(reg)} = ${fmt(machine.regs[reg])}`, true);
       }
       case "set_reg": {
         const reg = need(op.reg, "reg", op.op);
@@ -331,6 +333,8 @@ export function applyOp(ctx: OpContext, op: Op): OpResult {
         ctx.language = { ...ctx.language, [field]: after };
         return done("");
       }
+      default:
+        return op.op satisfies never;
     }
   } catch (error) {
     if (error instanceof MachineFault)

@@ -126,7 +126,7 @@ export function effectsSummary(step: LlmStep): string {
   const memory = step.delta.memWrites.filter((w) => !onDisplay(w.addr));
   const bytes = memory.reduce((n, w) => n + w.after.length, 0);
   if (bytes > 0)
-    parts.push(`wrote ${bytes} byte${bytes === 1 ? "" : "s"} at ${hex(memory[0]!.addr, 4)}`);
+    parts.push(`wrote ${bytes} byte${bytes === 1 ? "" : "s"} at ${hex(memory[0].addr, 4)}`);
   const pixels = step.delta.memWrites
     .filter((w) => onDisplay(w.addr))
     .reduce((n, w) => n + w.after.length, 0);
@@ -170,10 +170,10 @@ export function rewrites(original: Uint8Array, current: Uint8Array, code: ByteRa
       }
       if (run && run.to === a) {
         run.to = a + 1;
-        run.before.push(original[a]!);
-        run.after.push(current[a]!);
+        run.before.push(original[a]);
+        run.after.push(current[a]);
       } else {
-        run = { from: a, to: a + 1, before: [original[a]!], after: [current[a]!] };
+        run = { from: a, to: a + 1, before: [original[a]], after: [current[a]] };
         out.push(run);
       }
     }

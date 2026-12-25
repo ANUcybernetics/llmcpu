@@ -36,6 +36,8 @@ export function formatCanonical(instr: Instruction, pc: number): string {
       if (op === "ecall" || op === "ebreak") return op;
       if (isLoad(op) || op === "jalr") return `${op}\t${r(rd)}, ${imm}(${r(rs1)})`;
       return `${op}\t${r(rd)}, ${r(rs1)}, ${imm}`;
+    default:
+      return instr.format satisfies never;
   }
 }
 

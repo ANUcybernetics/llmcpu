@@ -47,14 +47,14 @@ export function compareMachines(silicon: MachineState, llm: MachineState, limit 
     if (silicon.regs[i] !== llm.regs[i])
       out.push({
         kind: "register",
-        text: `${regName(i)}: silicon ${hex(silicon.regs[i]!)}, model ${hex(llm.regs[i]!)}`,
+        text: `${regName(i)}: silicon ${hex(silicon.regs[i])}, model ${hex(llm.regs[i])}`,
       });
   }
   for (let a = 0; a < RAM_SIZE && out.length < limit; a++) {
     if (silicon.mem[a] !== llm.mem[a])
       out.push({
         kind: "memory",
-        text: `byte at ${hex(a, 4)}: silicon ${hex(silicon.mem[a]!, 2)}, model ${hex(llm.mem[a]!, 2)}`,
+        text: `byte at ${hex(a, 4)}: silicon ${hex(silicon.mem[a], 2)}, model ${hex(llm.mem[a], 2)}`,
       });
   }
   for (let i = 0; i < DISPLAY_SIZE && out.length < limit; i++) {

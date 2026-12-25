@@ -1,5 +1,5 @@
 export function swipeDirection(dx: number, dy: number, elapsed: number) {
-  if (elapsed > 500 || Math.abs(dx) < 52 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  if (elapsed > 500 || Math.abs(dx) < 52 || Math.abs(dx) < 2 * Math.abs(dy)) return undefined;
   return dx < 0 ? "step" : "back";
 }
 

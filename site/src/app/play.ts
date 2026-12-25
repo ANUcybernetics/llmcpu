@@ -25,6 +25,7 @@ const startsDigit = /^\S/;
 const placeholder = /n|xx/;
 
 const base = new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/"), location.origin).href;
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-parameters -- the caller names an element it knows the page has
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const text = (id: string, v: string) => {
   el(id).textContent = v;

@@ -42,13 +42,13 @@ describe.each(dirs)("programs/%s", (dir) => {
     const view = new DataView(m.mem.buffer);
     const rows = disasm.split("\n").flatMap((line) => {
       const match = DISASM_LINE.exec(line);
-      return match && HEX.test(match[1]!) && line.includes("\t") ? [match] : [];
+      return match && HEX.test(match[1]) && line.includes("\t") ? [match] : [];
     });
     expect(rows.length).toBeGreaterThan(5);
     for (const [, addrHex, mnemonic, operands] of rows) {
-      const addr = Number.parseInt(addrHex!, 16);
+      const addr = Number.parseInt(addrHex, 16);
       const word = view.getUint32(addr, true);
-      const expected = operands ? `${mnemonic}\t${operands}` : mnemonic!;
+      const expected = operands ? `${mnemonic}\t${operands}` : mnemonic;
       expect(formatCanonical(decode(word), addr), `at 0x${addrHex}`).toBe(expected);
     }
   });
