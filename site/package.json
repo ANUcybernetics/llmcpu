@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "pnpm --dir cpu pack --pack-destination ../public && astro build && node tools/check-package.mjs",
+    "build": "pnpm --dir cpu pack --pack-destination ../public && astro build --force && node tools/check-package.mjs",
     "preview": "astro preview",
     "typecheck": "astro check",
     "lint": "oxlint",
