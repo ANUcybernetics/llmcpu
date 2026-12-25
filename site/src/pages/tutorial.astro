@@ -18,9 +18,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       </div>
       <div class="goal">
         <div id="tiles" aria-label="Target letters and hex codes">
-          {demo.challenge.output.map((v) => <span
-            >{String.fromCharCode(v)}<small>{hex(v)}</small></span
-          >)}
+          {demo.challenge.output.map((v) => (
+            <span>{String.fromCharCode(v)}<small>{hex(v)}</small></span>
+          ))}
         </div>
       </div>
     </div>
@@ -192,7 +192,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   .controls {
     margin-bottom: 0;
   }
-  @media (width<=760px) {
+  @media (width <= 760px) {
     .lesson {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.6rem;

@@ -35,18 +35,19 @@ const nav = [
     <header>
       <a class="wordmark mono" href={`${base}/`}>llmcpu</a>
       <nav aria-label="Site">
-        {nav.map((item) => <a
-          href={item.href}
-          aria-current={here === item.match ? "page" : undefined}
-        >
-          {item.label}
-        </a>)}
+        {nav.map((item) => (
+          <a href={item.href} aria-current={here === item.match ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
       </nav>
     </header>
     <main id="content">
-      {here.includes("/lab") && <p class="lab-links">
-        <a href={`${base}/lab/`}>Lab</a> · <a href={`${base}/lab/about/`}>Technical notes</a>
-      </p>}<slot />
+      {here.includes("/lab") && (
+        <p class="lab-links">
+          <a href={`${base}/lab/`}>Lab</a> · <a href={`${base}/lab/about/`}>Technical notes</a>
+        </p>
+      )}<slot />
     </main>
     <footer>
       <p class="muted">

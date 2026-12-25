@@ -11,12 +11,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <p>Each puzzle opens at midnight UTC. Your best scores stay in this browser.</p>
     <p><a href={base + "/demo/"}>Practise on Carbon copy</a></p>
     <ul>
-      {collection.toReversed().map((p) => <li hidden data-date={p.date} data-key={storageKey(p)}>
-        <a href={base + "/" + p.id + "/"}
-          ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong>
-          <small>{guides[p.id].credit}</small> <span></span></a
-        >
-      </li>)}
+      {collection.toReversed().map((p) => (
+        <li hidden data-date={p.date} data-key={storageKey(p)}>
+          <a href={base + "/" + p.id + "/"}
+            ><time>{p.date}</time> <strong>#{p.id} {p.name}</strong>
+            <small>{guides[p.id].credit}</small> <span></span
+          ></a>
+        </li>
+      ))}
     </ul>
   </article>
 </Base>

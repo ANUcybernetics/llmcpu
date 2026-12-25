@@ -26,11 +26,13 @@ const tarball = "llmcpu-0.1.0.tgz";
       Install the <a href={base + "/" + tarball}>package</a> in a scratch directory with Node 22 or
       later. ID 0 is the <a href={base + "/demo/"}>practice puzzle</a>.
     </p>
-    <pre>{`npm install ${baseURL}${tarball}
+    <pre>{
+      `npm install ${baseURL}${tarball}
 npx llmcpu today --json
 npx llmcpu show 0 --json > demo.json
 npx llmcpu run "10 48 40 ff" --file demo.json --trace --json
-npx llmcpu share "10 48 40 33 40 27 41 23 40 ff" --id 0`}</pre>
+npx llmcpu share "10 48 40 33 40 27 41 23 40 ff" --id 0`
+    }</pre>
     <p>
       <code>run</code> and <code>share</code> default to today. Use <code>--id</code> for a numbered
       puzzle or <code>--file</code> for offline execution. Exit codes are 0 for success, 1 for an
@@ -38,10 +40,12 @@ npx llmcpu share "10 48 40 33 40 27 41 23 40 ff" --id 0`}</pre>
       <code>share</code> prints a result locally.
     </p>
     <h2>Call the interpreter</h2>
-    <pre>{`import { loadPuzzle, execute } from "llmcpu"
+    <pre>{
+      `import { loadPuzzle, execute } from "llmcpu"
 const demo = await loadPuzzle(0)
 const result = execute(demo, "10 48 40 33 40 27 41 23 40 ff", true)
-console.log(result.passed, result.bytes, result.steps) // true 10 9`}</pre>
+console.log(result.passed, result.bytes, result.steps) // true 10 9`
+    }</pre>
     <p>
       Pass hex or a <code>Uint8Array</code>. Set the third argument to <code>true</code> to include
       a trace. For offline use, pass your parsed JSON through <code>parsePuzzle</code>. Compare
