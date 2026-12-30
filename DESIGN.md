@@ -3,7 +3,7 @@
 Every day, a language model invents a computer. Can you program it?
 
 The build brief describes the proposed daily puzzle. The browser experiment
-stays at `/lab/` and is documented in the [README](README.md).
+stays at `/lab/` and is documented in [how the lab runs a program](docs/lab.md).
 
 ## The game
 

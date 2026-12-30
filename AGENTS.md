@@ -15,8 +15,8 @@ reads, prints, draws and writes, where it rewrites the program and where it
 breaks its rules. RISC-V is one possible input and the silicon comparison is
 optional.
 
-See `README.md` for layout, checks, real-model runs and recordings. Run commands
-with `mise exec --`.
+See `README.md` for layout and checks, and `docs/real-models.md` for real-model
+runs and recordings. Run commands with `mise exec --`.
 
 ## Lab constraints
 
@@ -40,7 +40,7 @@ with `mise exec --`.
   even with thinking off, which breaks JSON parsing.
 - The mock backend is the only model in tests and CI. Prompt or op changes need
   a green suite before a real model is tried, and a real-model check before they
-  ship (see README).
+  ship (see `docs/real-models.md`).
 - Use `scripts/record-run.sh` to capture real runs under
   `site/src/data/recordings`. Never edit or synthesise runs. Label replays on
   the page. Bundle only their `meta`. Keep `RecordingMeta` and the replay

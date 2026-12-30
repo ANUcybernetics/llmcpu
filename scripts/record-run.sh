@@ -2,18 +2,18 @@
 # record-run.sh <model-id> <input-slug> <max-steps> <out.json> <recording-id> <title> [hardware] [notes]
 #
 # Records a real run for site/src/data/recordings: drives the built site in a
-# headless Chrome that can see the GPU (see README, "Trying a real model from
-# the command line"), loads the model, runs up to max-steps instructions or
-# until the machine halts, then saves what the page's record() returns. The
-# preview server must already be up on port 4321 and the browser session
-# named by AGENT_BROWSER_SESSION already opened with the WebGPU flags. Knobs
-# are whatever the page defaults to; change them in the page before running
-# if a recording needs others. Nothing is edited on the way through.
+# headless Chrome that can see the GPU (see docs/real-models.md, "Trying a real
+# model from the command line"), loads the model, runs up to max-steps
+# instructions or until the machine halts, then saves what the page's record()
+# returns. The preview server must already be up on port 4321 and the browser
+# session named by AGENT_BROWSER_SESSION already opened with the WebGPU flags.
+# Knobs are whatever the page defaults to; change them in the page before
+# running if a recording needs others. Nothing is edited on the way through.
 set -euo pipefail
 MODEL=$1; INPUT=$2; MAX=$3; OUT=$4; ID=$5; TITLE=$6; HARDWARE=${7:-unknown hardware}; NOTES=${8:-}
 export AGENT_BROWSER_SESSION=${AGENT_BROWSER_SESSION:-gpu}
 ab() { agent-browser "$@"; }
-# BROWSER_ARGS lets a fresh session start with the WebGPU flags (see README)
+# BROWSER_ARGS lets a fresh session start with the WebGPU flags (see docs/real-models.md)
 ab ${BROWSER_ARGS:+--args "$BROWSER_ARGS"} open http://localhost:4321/llmcpu/lab/ >/dev/null
 ok=false
 for _ in $(seq 1 30); do

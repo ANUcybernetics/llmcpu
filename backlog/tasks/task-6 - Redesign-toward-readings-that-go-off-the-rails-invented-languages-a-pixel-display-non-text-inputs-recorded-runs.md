@@ -24,7 +24,7 @@ Direction, in order of leverage:
 
 2. Give the machine an output where echo is not available: a memory-mapped pixel display (e.g. 32 by 32 monochrome or 4-bit palette at a fixed page, drawn live on the page). Printing stays, but the question becomes "what does the poem draw?", and the artefact is a picture a lay person reads in one glance. Add one RISC-V program that draws (a Mandelbrot or a line), so the silicon comparison has a visual version too. Machine map change: keep the coupled files in sync (link.ld, llmcpu.h, start.S, machine.ts, prompt, about page).
 
-3. Run the inputs that cannot be echoed. The JPEG and the random bytes have never been run against a real model. Run them on Qwen3.5 9B and 2B (recipe in README) and let what happens shape the prompt. Add a couple more non-text inputs with structure: a small ELF for x86-64 (foreign code, see task-3), a MIDI file, a font, a gzip stream.
+3. Run the inputs that cannot be echoed. The JPEG and the random bytes have never been run against a real model. Run them on Qwen3.5 9B and 2B (recipe in docs/real-models.md) and let what happens shape the prompt. Add a couple more non-text inputs with structure: a small ELF for x86-64 (foreign code, see task-3), a MIDI file, a font, a gzip stream.
 
 4. Surface self-modification. The 2B overwrote the poem with its own bytecode; that is a program rewriting itself as it is read and should be a headline measure ("the program has rewritten 40 bytes of itself"), highlighted in the text and memory panes, with a diff against the original image available.
 
