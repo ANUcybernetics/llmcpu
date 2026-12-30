@@ -107,9 +107,9 @@ or prompt change.
    decoded for the model.
 3. The model replies with a one-sentence comment and a list of ops in JSON that
    follows the schema.
-4. Ops are applied in order. Ops that return information (`peek`, `load`,
-   `get_reg`, `alu`, `disasm`) pause the list and the model is asked again with
-   the results. `set_pc` commits the instruction.
+4. Ops are applied in order. Ops that return information (such as `peek` and
+   `load`) pause the list and the model is asked again with the results.
+   `set_pc` commits the instruction.
 5. In the free reading, the runner requires the model to change the PC and do
    something else during each instruction. The trace reports what was read,
    printed, drawn and written, flags an instruction whose bytes were read before
