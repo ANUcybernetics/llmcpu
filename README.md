@@ -136,3 +136,9 @@ page's `window.llmcpu.record()` returns. Add `notes` afterwards by editing
 `meta.notes` only.
 
 Deploys to GitHub Pages from `main` via `.github/workflows/pages.yml`.
+
+## Licence
+
+The code is [MIT](LICENSE) licensed.
+[The inputs' README](site/src/data/inputs/README.md) says where the poem and the
+font come from.
