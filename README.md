@@ -2,17 +2,18 @@
 
 [Play today’s puzzle](https://anucybernetics.github.io/llmcpu/)
 
-Each day you program a different computer designed by a language model.
-Print the target and halt. Shorter programs win, with executed instructions
-as the tiebreaker. After solving you can ask Qwen3 0.6B to execute your program
-and see where it disagrees with the interpreter.
+Each day you program a different computer designed by a language model. Print
+the target and halt. Shorter programs win, with executed instructions as the
+tiebreaker. After solving you can ask Qwen3 0.6B to execute your program and see
+where it disagrees with the interpreter.
 
 The browser and CLI share the interpreter in `site/cpu/`. See
 [For agents](https://anucybernetics.github.io/llmcpu/agents/) for the API,
 downloadable package and CLI. The build packs the local workspace package,
 generates the archive and API from `site/puzzles/`, then checks the packed CLI
-against every puzzle. Use the [CPU design skill](.agents/skills/design-cpu/SKILL.md)
-to add dates. Future puzzles and test solutions are public in this repo.
+against every puzzle. Use the
+[CPU design skill](.agents/skills/design-cpu/SKILL.md) to add dates. Future
+puzzles and test solutions are public in this repo.
 
 ## The lab
 
@@ -22,12 +23,11 @@ registers, perform one 32-bit arithmetic operation, print, light a pixel, move
 the program counter). It runs whatever is in memory, whether that's a poem, a
 photograph, a MIDI file, a font, an x86-64 executable, noise or a real RISC-V
 program. By default, the model defines its own instruction set for the bytes
-before execution. Each step asks the model to follow that definition. The
-page shows where the model rewrites the program, where it breaks its own rules
-and what it draws on a 32 by 32 display. Recordings of real runs replay on any
-machine.
-For RISC-V programs, the RV32I interpreter can run in lockstep with the model
-so you can see where their results differ.
+before execution. Each step asks the model to follow that definition. The page
+shows where the model rewrites the program, where it breaks its own rules and
+what it draws on a 32 by 32 display. Recordings of real runs replay on any
+machine. For RISC-V programs, the RV32I interpreter can run in lockstep with the
+model so you can see where their results differ.
 
 The machine runs in TypeScript and the model runs through
 [WebLLM](https://github.com/mlc-ai/web-llm) on WebGPU, both in the browser.
@@ -51,8 +51,8 @@ There is no server. Live at
 ## Working on it
 
 The toolchain comes from `mise.toml` (node, pnpm, uv). Building the programs
-also needs Ubuntu 24.04's `clang-18`, `lld-18` and `llvm-18` packages. CI
-uses them to rebuild the programs and check the committed artefacts.
+also needs Ubuntu 24.04's `clang-18`, `lld-18` and `llvm-18` packages. CI uses
+them to rebuild the programs and check the committed artefacts.
 
 ```sh
 cd site
@@ -94,29 +94,29 @@ or prompt change.
 
 ## How the lab runs a program
 
-1. In step zero of a free reading, the model gets the first 64 bytes of
-   memory and designs a language for them. Its JSON reply names the language,
-   defines instructions and how their bytes determine their effects, explains
-   registers and memory, and works through the first instruction. The design
-   appears on the page and in the prompt on every step. A `revise` op changes
-   one part of the design and the trace shows the change.
-2. The prompt carries the selected machine state, 64 bytes from the PC
-   in the free reading, the model's own recent trace, its language and its
-   scratchpad note. By default the prompt gives no instruction definitions.
-   The reading control also allows RISC-V with raw words, a manual or each
-   instruction decoded for the model.
-3. The model replies with a one-sentence comment and a list of ops in JSON
-   that follows the schema.
+1. In step zero of a free reading, the model gets the first 64 bytes of memory
+   and designs a language for them. Its JSON reply names the language, defines
+   instructions and how their bytes determine their effects, explains registers
+   and memory, and works through the first instruction. The design appears on
+   the page and in the prompt on every step. A `revise` op changes one part of
+   the design and the trace shows the change.
+2. The prompt carries the selected machine state, 64 bytes from the PC in the
+   free reading, the model's own recent trace, its language and its scratchpad
+   note. By default the prompt gives no instruction definitions. The reading
+   control also allows RISC-V with raw words, a manual or each instruction
+   decoded for the model.
+3. The model replies with a one-sentence comment and a list of ops in JSON that
+   follows the schema.
 4. Ops are applied in order. Ops that return information (`peek`, `load`,
    `get_reg`, `alu`, `disasm`) pause the list and the model is asked again with
    the results. `set_pc` commits the instruction.
 5. In the free reading, the runner requires the model to change the PC and do
    something else during each instruction. The trace reports what was read,
-   printed, drawn and written, flags an instruction whose bytes were read
-   before with a different effect, and counts the bytes of the program the
-   model has rewritten. With a RISC-V program and the silicon comparison on,
-   the reference interpreter executes one instruction per model step. The
-   comparison covers every register, byte and pixel.
+   printed, drawn and written, flags an instruction whose bytes were read before
+   with a different effect, and counts the bytes of the program the model has
+   rewritten. With a RISC-V program and the silicon comparison on, the reference
+   interpreter executes one instruction per model step. The comparison covers
+   every register, byte and pixel.
 
 ## Recordings
 
