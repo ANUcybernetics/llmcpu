@@ -100,7 +100,7 @@ or prompt change.
    and memory, and works through the first instruction. The design appears on
    the page and in the prompt on every step. A `revise` op changes one part of
    the design and the trace shows the change.
-2. The prompt carries the selected machine state, 64 bytes from the PC in the
+2. The prompt contains the selected machine state, 64 bytes from the PC in the
    free reading, the model's own recent trace, its language and its scratchpad
    note. By default the prompt gives no instruction definitions. The reading
    control also allows RISC-V with raw words, a manual or each instruction
